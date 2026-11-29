@@ -39,7 +39,7 @@ object or surface without authoring the combinations.
 
 | parameter | values | drives |
 |---|---|---|
-| Motion | Impact, Roll, Slide | Game Motion (overrides the Motion dropdown), and Level (0 / +35 / +50 dB) |
+| Motion | Impact, Roll, Slide | Game Motion (overrides the Motion dropdown), and Level (0 / +35 / +20 dB; Slide was +50, which put slides on concrete as loud as the drops) |
 | Speed | m/s | hit speed, or rolling / slip speed |
 | Held | Free, Held | Game Obj Mount |
 | Target Shape | Ball, Stick, Box, Panel, Ground | Game Target |

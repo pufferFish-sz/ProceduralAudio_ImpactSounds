@@ -112,7 +112,7 @@ ball rolls on a polished wood floor).
 | Motion | dropdown | **Impact**: one hit when the instrument starts. **Drop**: the object dropped on the target (balls bounce; boxes land, rock on their edges and settle). **Roll** (Ball only; other shapes slide) / **Slide**: continuous at Speed, never a hit. |
 | Speed | log dial, m/s | one knob whose meaning follows Motion (the label says which): **Impact / Drop**: hit or landing speed (`hit at 2 m/s`, `drop 2 m/s = from 20 cm`); it fires at the instrument start and on every new value. **Roll / Slide**: rolling or sliding speed, 80 ms smoothing. Default 2; the Roll / Slide presets set 0.5. |
 | Render | dropdown | Both, Object only, Target only: when the other body has its own event, each event plays only its own body |
-| Level | dial, dB | gain over the calibration 0 dBFS = 63 Pa at 1 m (130 dB SPL), range −40…+80. Presets: Impact / Drop 0, Roll +35, Slide +50. |
+| Level | dial, dB | gain over the calibration 0 dBFS = 63 Pa at 1 m (130 dB SPL), range −40…+80. Presets: Impact / Drop 0, Roll +35, Slide +20 (was +50: slides on concrete came out as loud as drops). |
 | Contacts | data | `ContactMsg[]` for game code: kind 0 impact, 1 slide, 2 roll, 3 release, 4 drop; sample offsets. The target id field is reserved for the body registry (phase 4). |
 | Fit Length (v2.4, "Fit length") | log dial, s | 0 = off: the sound rings as long as it rings. Otherwise the plug-in fades its own output to true silence, sample by sample, ending 1 ms before this time after the start (raised-cosine fade of 30% of the length, 5–100 ms; label `ends at 0.15 s (45 ms fade)`). **ProcAudio › Ending: Fit** writes the instrument's length here. It comes after Contacts, so the other indices stay what game code uses. |
 | Game Motion, Game Target, Game Tgt Mat, Game Tgt Finish, Game Tgt Mount, Game Obj Mount (v2.5) | float, −1 = off | Game control of the dropdowns. FMOD Studio applies automation and game parameters to **float** plug-in parameters only, so an event parameter can never set an int dropdown (Motion, Target, …). Each of these overrides one dropdown with its index (Game Target: 0 = Same as object, 1 Ball … 5 Ground); −1 hands it back to the deck. Not on the deck: automate them from event parameters (the Unity demo's `FMOD Test/scripts/procaudio_demo_events.js` does). Appended after Fit Length, so the other indices stay. Instruments saved with an older plug-in need the parameters added (the ProcAudio Studio script does it when a project opens) or a bank build rejects them. |
@@ -266,13 +266,20 @@ The output is `cpp/build/plugins/fmod/Release/procaudio_fmod.dll`.
 - FMOD 2.02 has no `FINITE_LENGTH` data parameter (that is 2.03), so
   instances are open-ended. The plugin reports silence after 3 s idle.
 - **Levels.** The radiation fix of 2026-11-06 is described in
-  `proto/docs/rolling_sliding_vs_recordings.md` §12. Physical levels at 1 m:
+  `proto/docs/rolling_sliding_vs_recordings.md` §12. Physical levels at 1 m,
+  re-measured 2026-11-22 after the radiation update (Pierce's compact-sphere
+  area, Maidanik's small-panel form) with `procaudio_render levels`
+  (loudest 50 ms; dB SPL = dBFS + 130.0) and
+  `python -m proto.analysis.impact_energy`:
 
   | event | level |
   |---|---|
-  | 2 m/s steel ball L impact | ~56 Pa peak (129 dB SPL) |
-  | rolling | 51–76 dB SPL rms |
-  | sliding | 51–64 dB SPL rms |
+  | 2 m/s steel ball L impact on the wooden floor | 54 Pa peak (Python), 51 Pa (plug-in), ~128 dB SPL |
+  | rolling, 0.3 m/s / 1 m/s | 1–71 / 21–90 dB SPL (medians 45 / 60) |
+  | sliding, 0.3 m/s / 1 m/s | 11–71 / 24–78 dB SPL (medians 49 / 65) |
+
+  For the same object and floor, a 2 m/s impact is a median of 51 dB louder
+  than a roll or slide at 0.3 m/s.
 
   No fixed calibration fits all of that. 0 dBFS = 63 Pa makes the loudest
   default impact just fit. Raise Level for roll / slide events; the deck

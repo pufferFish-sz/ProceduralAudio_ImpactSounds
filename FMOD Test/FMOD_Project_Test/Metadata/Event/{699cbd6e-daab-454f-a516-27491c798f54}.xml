@@ -1079,7 +1079,7 @@
 			<value>2</value>
 		</property>
 		<property name="value">
-			<value>50</value>
+			<value>20</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{4721db4c-7fbc-4162-b056-104ee5772e77}">

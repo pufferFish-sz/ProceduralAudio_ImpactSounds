@@ -79,7 +79,9 @@ static void test_decimator_and_click() {
             if (i > 24000) peak = std::max(peak, std::abs(y));
         }
         double w = 2.0 * kPi * f, a = std::sqrt(area / kPi), w0 = kCAir / a;
-        double K = kRhoAir * kCAir * std::sqrt(area / (2.0 * kPi)) / kRListen;
+        // Pierce Eq. (4.2.9): sphere surface 4 pi a^2, mean-square normal
+        // velocity v^2 / 3 -> radiating area (4/3) pi a^2
+        double K = kRhoAir * kCAir * std::sqrt((4.0 / 3.0) * kPi * a * a / (2.0 * kPi)) / kRListen;
         double target = K * w / std::sqrt(4.0 * std::pow(w0, 4) + std::pow(w, 4));
         double err_db = 20.0 * std::log10(peak / target);
         CHECK(std::abs(err_db) < 0.5, "click filter |H| at %.0f Hz off by %.2f dB", f, err_db);
@@ -304,8 +306,28 @@ static void test_body_desc() {
     tiled_ball.finish = Finish::Tiled;
     BodyDesc tiled_ground{Shape::Ground, "concrete", 4.0};
     tiled_ground.finish = Finish::Tiled;
-    CHECK(make_body(tiled_ball).mat.name == "wood" && std::string(texture_of(tiled_ball)) == "wood-floor",
+    // (a wooden body under 1 m has the board texture, not floor boards)
+    CHECK(make_body(tiled_ball).mat.name == "wood" && std::string(texture_of(tiled_ball)) == "wood-board",
           "finish on a ball was applied");
+    BodyDesc wood_board{Shape::Panel, "wood", 0.45, 0.017, Mount::BuiltIn};
+    BodyDesc wood_floor{Shape::Panel, "wood", 2.4, 0.022, Mount::BuiltIn};
+    BodyDesc glass_board{Shape::Panel, "glass", 0.4, 0.005, Mount::BuiltIn};
+    BodyDesc steel_plate{Shape::Panel, "metal", 0.3, 0.00635, Mount::BuiltIn};
+    CHECK(std::string(texture_of(wood_board)) == "wood-board" &&
+              std::string(texture_of(wood_floor)) == "wood-floor" &&
+              std::string(texture_of(glass_board)) == "glass-pane" &&
+              std::string(texture_of(steel_plate)) == "steel-plate",
+          "board textures: %s %s %s %s", texture_of(wood_board), texture_of(wood_floor),
+          texture_of(glass_board), texture_of(steel_plate));
+    // contents load and damp a box: heavier, lower, shorter ring
+    BodyDesc empty_box{Shape::Box, "cardboard", 0.148};
+    BodyDesc full_box = empty_box;
+    full_box.contents = 0.35;
+    Body eb = make_body(empty_box), fb = make_body(full_box);
+    CHECK(std::abs(fb.mass - eb.mass - 0.35) < 1e-9 && !fb.modes.empty() &&
+              fb.modes[0].freq < eb.modes[0].freq &&
+              fb.modes[0].decay / fb.modes[0].freq > 2.0 * eb.modes[0].decay / eb.modes[0].freq,
+          "box contents: mass %.3f -> %.3f kg", eb.mass, fb.mass);
     CHECK(make_body(tiled_ground).mat.name == "ceramic" &&
           std::string(texture_of(tiled_ground)) == "tile-floor", "tiled ground not tiled");
     Body fw = floor_body("wood-floor");
@@ -545,6 +567,7 @@ static void test_action_rules() {
 }
 
 int main() {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);   // a log shows where a hung run stopped
     test_fft_and_spline();
     test_decimator_and_click();
     test_modal_decay();

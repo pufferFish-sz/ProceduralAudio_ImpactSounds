@@ -15,6 +15,12 @@ constexpr double kG = 9.81;          // m/s^2
 constexpr double kRhoAir = 1.2;      // kg/m^3
 constexpr double kCAir = 343.0;      // m/s
 constexpr double kRListen = 1.0;     // m, pressure-proxy listening distance
+// Radiating area of a compact body (projected area S, equivalent sphere
+// a = sqrt(S / pi)) in W = rho c S_rad sigma v^2 with v the body's velocity:
+// Pierce, Acoustics (3rd ed.), Eq. (4.2.9) gives surface 4 pi a^2 with mean
+// square normal velocity v^2 / 3, i.e. S_rad = (4/3) pi a^2 = 4 S / 3
+// (proto radiation.compact_radiating_area).
+constexpr double compact_radiating_area(double area) { return 4.0 * area / 3.0; }
 constexpr double kDX = 20e-6;        // m, surface profile grid (slide_profile.DX)
 constexpr double kFMax = 16000.0;    // Hz, object modes above this are dropped
 
@@ -43,6 +49,14 @@ struct Material {
     double E = 0.0, rho = 0.0, nu = 0.3;
     double E_contact = 0.0;   // 0 -> E. Wood is indented across the grain.
     double tan_phi = 0.0;     // internal friction; 0 for surface-only entries
+    // Stick-slip (SlideExciter slip band). Plausibility presets fitted to
+    // the recorded sliding set (proto/analysis/slide_grid.py):
+    //   stick     0..1, how strongly the face grips: rubber and foam grip,
+    //             mirror-smooth glass/metal adhere, sanded wood barely does
+    //   slip_len  m, slide distance between micro-slips (short: dense hiss,
+    //             long: sparse chatter)
+    //   slip_tau  s, length of one slip's force pulse (short: bright)
+    double stick = 0.0, slip_len = 1e-3, slip_tau = 20e-6;
     double contact_E() const { return E_contact > 0.0 ? E_contact : E; }
 };
 

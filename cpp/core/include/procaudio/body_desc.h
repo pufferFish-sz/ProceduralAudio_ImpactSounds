@@ -24,7 +24,8 @@ enum class Mount { Free, Held, Resting, BuiltIn, Count };
 // The plugin offers Finish for the TARGET only ("Floor finish"): it is the
 // surface the object hits, lands, rolls or slides on, and it applies to
 // floors (Panel, Ground) only: see floor_finish().
-enum class Finish { Bare, Polished, Tiled, Carpeted, Count };
+// Foam: soft EVA / rubber floor tiles (gym and play mats) laid on the floor.
+enum class Finish { Bare, Polished, Tiled, Carpeted, Foam, Count };
 
 const char* shape_name(Shape s);   // "Ball", "Stick", ...
 const char* mount_name(Mount m);   // "Free", "Held", ...
@@ -50,7 +51,37 @@ struct BodyDesc {
     Mount mount = Mount::Free;
     double hit = 0.3;
     Finish finish = Finish::Bare;
+    // Box: a hollow box (thickness = wall), or a SOLID BLOCK (block_body) when
+    // it is stone or concrete, or its walls would meet (thickness >= size / 3).
+    // A block is size x size/2 x height; height = thickness (default size / 3
+    // for stone and concrete: a brick), or size x t x t when the walls met,
+    // t = thickness (thickness = size: a cube). A resting block barely loses
+    // its ring to the floor (kBlockRestLoss).
+    // Box only: kg of loose contents on its bottom panel (0 = empty). They
+    // load and damp the panel (add_box_contents, loss kContentsLoss).
+    double contents = 0.0;
 };
+
+// Loss a hollow box's modes get while it lands on or rests on a floor (its
+// bottom panel touches it). By material: a thin steel / tin panel touches at
+// a few points and keeps ringing (tin box references: T60 0.6-1 s at 1-4 kHz,
+// a total loss of ~0.001-0.004, audio recordings/processed/Metal); a
+// cardboard or plastic box lies flat and goes dead (the old 0.10 for all).
+double box_contact_loss(const Material& m);
+// ...plus a decay that does not grow with frequency (1/s): a box resting on
+// its rim loses energy there at about the same rate in every mode. Metal,
+// glass, ceramic: 3.5/s, so the lowest panel mode of a tin box rings ~1.1 s
+// (references: ~1-1.4 s at 250 Hz) while its high modes keep their ring.
+double box_rest_decay(const Material& m);
+// Both of the above, on a hollow box's modes.
+void add_box_contact(Body& box);
+
+// True when this Box description builds a solid block.
+bool is_solid_block(const BodyDesc& d);
+
+// Loss factor of loose box contents (paper, clothes, packed goods). A fit to
+// a filled 390 g cardboard box sliding on five boards (slide_grid.py).
+extern const double kContentsLoss;
 
 // The finish that applies: floors (Panel, Ground) only. Other shapes are
 // always Bare (a "tiled ball" is not a thing the plugin offers).

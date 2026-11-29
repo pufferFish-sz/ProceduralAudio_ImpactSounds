@@ -58,6 +58,10 @@ struct Biquad {
     double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
     void lowpass(double fc, double fs, double q = 0.70710678118654752);
     void highpass(double fc, double fs, double q = 0.70710678118654752);
+    // coefficients only, state kept: for filters whose corner moves while running
+    void set_lowpass(double fc, double fs, double q = 0.70710678118654752);
+    void set_highpass(double fc, double fs, double q = 0.70710678118654752);
+    void reset() { x1 = x2 = y1 = y2 = 0.0; }
     double process(double x) {
         double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
         x2 = x1; x1 = x; y2 = y1; y1 = y;
@@ -67,9 +71,10 @@ struct Biquad {
 
 // Pressure radiated by the rigid-body motion of a compact object
 // (oscillating-sphere dipole, radius a_eq = sqrt(S / pi)), from its
-// acceleration: P = rho c sqrt(sigma S / 2 pi) / r * A / (i w) with
-// sigma = (ka)^4 / (4 + (ka)^4). The causal system
-//     H(s) = K s / (s^2 + 2 w0 s + 2 w0^2),  w0 = c / a,  K = rho c sqrt(S/2pi)/r
+// acceleration: P = rho c sqrt(sigma S_rad / 2 pi) / r * A / (i w) with
+// sigma = (ka)^4 / (4 + (ka)^4) and S_rad = 4 S / 3 (compact_radiating_area,
+// Pierce Eq. 4.2.9). The causal system
+//     H(s) = K s / (s^2 + 2 w0 s + 2 w0^2),  w0 = c / a,  K = rho c sqrt(S_rad/2pi)/r
 // has EXACTLY that magnitude (minimum phase); bilinear with prewarping at w0.
 // Replaces the offline zero-phase FFT of proto radiation.accel_to_pressure.
 class ClickFilter {

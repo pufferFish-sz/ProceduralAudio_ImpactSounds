@@ -10,7 +10,7 @@
 //   TARGET  Target  int  Same as object | Ball | Stick | Box | Panel | Ground
 //           ("Same as object": two equal bodies; the other Tgt controls
 //           are then ignored and their dials say so)
-//           Tgt Material, Tgt Finish (Bare | Polished | Tiled | Carpeted:
+//           Tgt Material, Tgt Finish (Bare | Polished | Tiled | Carpeted | Foam:
 //           the floor the object hits, lands, rolls or slides on; Panel and
 //           Ground only), Tgt Mount, Tgt Size, Tgt Thickness, Tgt Hit Pos
 //   Motion  int    Impact: one hit when the instrument starts
@@ -627,6 +627,16 @@ struct DenormalGuard {
 #endif
 };
 
+// Output safety: linear below 0.7 (-3 dBFS), then a tanh knee that never
+// passes 1.0. A hot slide on a rough floor, or many voices summed, then
+// saturates gently instead of clipping hard (a harsh, broken-buffer sound).
+inline float soft_limit(float x) {
+    const float a = std::abs(x);
+    if (a <= 0.7f) return x;
+    const float y = 0.7f + 0.3f * std::tanh((a - 0.7f) / 0.3f);
+    return x < 0.0f ? -y : y;
+}
+
 FMOD_RESULT F_CALL cb_process(FMOD_DSP_STATE* s, unsigned int length,
                               const FMOD_DSP_BUFFER_ARRAY* /*in*/, FMOD_DSP_BUFFER_ARRAY* out,
                               FMOD_BOOL /*inputsidle*/, FMOD_DSP_PROCESS_OPERATION op) {
@@ -702,7 +712,7 @@ FMOD_RESULT F_CALL cb_process(FMOD_DSP_STATE* s, unsigned int length,
         for (int i = 0; i < n; ++i) {
             double g = gain;
             if (fitted) g *= fit_gain(static_cast<double>(pos0 + done + i) / state->fs, fit);
-            const float y = static_cast<float>(g * mix[i]);
+            const float y = soft_limit(static_cast<float>(g * mix[i]));
             peak = std::max(peak, std::abs(y));
             for (int c = 0; c < nch; ++c) buf[(done + i) * nch + c] = y;
         }
@@ -1073,7 +1083,7 @@ extern "C" F_EXPORT FMOD_DSP_DESCRIPTION* F_CALL FMODGetDSPDescription() {
             "Game control, overrides Tgt Material: -1 off, else the material index",
             -1.0f, static_cast<float>(pa::num_body_materials() - 1), -1.0f);
         FMOD_DSP_INIT_PARAMDESC_FLOAT(P[P_G_T_FINISH], "Game Tgt Finish", "",
-            "Game control, overrides Tgt Finish: -1 off, 0 Bare, 1 Polished, 2 Tiled, 3 Carpeted",
+            "Game control, overrides Tgt Finish: -1 off, 0 Bare, 1 Polished, 2 Tiled, 3 Carpeted, 4 Foam",
             -1.0f, static_cast<float>(static_cast<int>(pa::Finish::Count) - 1), -1.0f);
         FMOD_DSP_INIT_PARAMDESC_FLOAT(P[P_G_T_MOUNT], "Game Tgt Mount", "",
             "Game control, overrides Tgt Mount: -1 off, 0 Free, 1 Held, 2 Resting, 3 Built-in",

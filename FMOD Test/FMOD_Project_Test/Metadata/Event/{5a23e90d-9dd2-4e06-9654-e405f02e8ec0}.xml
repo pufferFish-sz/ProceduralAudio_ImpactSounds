@@ -382,7 +382,7 @@
 			<value>0</value>
 		</property>
 		<property name="maximumValue">
-			<value>3</value>
+			<value>4</value>
 		</property>
 	</object>
 	<object class="IntPluginParameter" id="{95b275a5-3a27-44d8-b526-68b03557da5f}">
@@ -498,7 +498,6 @@
 		<property name="name">
 			<value>Contacts</value>
 		</property>
-		<property name="value" />
 		<property name="dataType">
 			<value>0</value>
 		</property>
@@ -564,7 +563,7 @@
 			<value>-1</value>
 		</property>
 		<property name="curve">
-			<value>{(0.000000,-1.000000)(1.000000,3.000000)}</value>
+			<value>{(0.000000,-1.000000)(1.000000,4.000000)}</value>
 		</property>
 		<relationship name="automators">
 			<destination>{57e78a79-4ebf-40dd-8e15-3dd13f2a046a}</destination>
@@ -1079,7 +1078,7 @@
 			<value>2</value>
 		</property>
 		<property name="value">
-			<value>50</value>
+			<value>20</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{696c9a22-4043-4795-88f1-7d52a12dfb36}">

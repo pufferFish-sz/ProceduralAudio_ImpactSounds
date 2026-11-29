@@ -482,6 +482,11 @@ of the modal powers, and the instant after a hit added up coherently.
 **Result.**
 - Impact peak: 204 → 56 Pa (140 → 129 dB SPL at 1 m).
 - Radiated sound: 12 % of the floor's vibration energy.
+- *Update 2026-11-22:* after the radiation update (Pierce's compact-sphere
+  area, Maidanik's small-panel form; see `formulas_explained.md`),
+  `python -m proto.analysis.impact_energy` gives 1.65 J lost by the ball,
+  1.57 J of floor vibration at the end of the contact, 11.5 % radiated and
+  a 54 Pa peak. With `--head` it reproduces the numbers above.
 - Rolling: −0.3 to −6 dB. The box drags keep their brightness (cardboard
   centroid 572 → 548 Hz); the steel box comes out +6 dB, as its forced
   radiation is strong.

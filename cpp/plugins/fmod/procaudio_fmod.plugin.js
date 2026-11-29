@@ -22,7 +22,7 @@ var SHAPES = ["Ball", "Stick", "Box", "Panel", "Ground"];
 var TARGETS = ["Same as object"].concat(SHAPES);
 var MATERIALS = ["metal", "glass", "wood", "plastic", "rubber", "stone", "cardboard",
                  "concrete", "ceramic"];
-var FINISHES = ["Bare", "Polished", "Tiled", "Carpeted"];
+var FINISHES = ["Bare", "Polished", "Tiled", "Carpeted", "Foam"];   // pa::Finish order
 var MOUNTS = ["Free", "Held", "Resting", "Built-in"];
 
 function dropdown(binding) {
@@ -74,13 +74,15 @@ studio.plugins.registerPluginDescription("ProcAudio Contact", {
     },
     // deck context menu. The physics spans ~75 dB (impacts ~130 dB SPL,
     // rolling / sliding 50-75 dB), so continuous motions start from a raised
-    // Level and a walking-pace Speed. The rest are starting points that show
-    // what the deck can do.
+    // Level and a walking-pace Speed. Slide +20 dB (was +50, which put a box
+    // sliding on concrete as loud as its drop; +20 leaves a slide 25-35 dB
+    // under the drop, as heard in a room). The rest are starting points that
+    // show what the deck can do.
     defaultConfigurations: [
         { name: "Impact", parameterValues: { "Motion": 0, "Speed": 2.0, "Level": 0 } },
         { name: "Drop", parameterValues: { "Motion": 1, "Speed": 2.0, "Level": 0 } },
         { name: "Roll", parameterValues: { "Motion": 2, "Speed": 0.5, "Level": 35 } },
-        { name: "Slide", parameterValues: { "Motion": 3, "Speed": 0.5, "Level": 50 } },
+        { name: "Slide", parameterValues: { "Motion": 3, "Speed": 0.5, "Level": 20 } },
         { name: "Stick knocks a wooden ball",
           parameterValues: { "Obj Shape": 1, "Obj Material": 2, "Obj Mount": 1, "Obj Size": 0.6,
                              "Obj Thickness": 0, "Obj Hit Pos": 1.0, "Target": 1,

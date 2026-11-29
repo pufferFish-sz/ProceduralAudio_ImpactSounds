@@ -35,6 +35,51 @@ std::vector<Mode> bar_modes(double length, double width, double thickness,
     return modes;
 }
 
+Body block_body(double a, double b, double c, const std::string& material_name,
+                double strike) {
+    Material mat = material(material_name);
+    if (mat.tan_phi <= 0.0) mat.tan_phi = 0.004;     // stone-like solids (concrete entry is surface-only)
+    Body body;
+    const double M = mat.rho * a * b * c;
+    const double cl = std::sqrt(mat.E / mat.rho);
+    // Timoshenko: f = f_EB / sqrt(1 + (beta_n r / a)^2 (1 + E / (kappa G))), kappa = 5/6
+    const double shear = 1.0 + 2.0 * (1.0 + mat.nu) / (5.0 / 6.0);
+    auto bending = [&](double t, double mass_scale) {
+        const double r = t / std::sqrt(12.0);
+        for (int n = 0; n < 6; ++n) {
+            const double bl = kBeamBetaL[n];
+            double f = bl * bl / (2.0 * kPi * a * a) * cl * r;
+            f /= std::sqrt(1.0 + std::pow(bl * r / a, 2.0) * shear);
+            const double phi = beam_mode_shape(n, strike), phi2 = phi * phi;
+            if (f > kFMax || phi2 < 1e-4) continue;
+            body.modes.push_back({f, material_damping(f, mat.tan_phi), 1.0, mass_scale * M / phi2});
+        }
+    };
+    bending(c, 1.0);   // across the height: the bottom face's push drives these
+    bending(b, 4.0);   // across the width: weakly coupled
+    for (int n = 1; n <= 2; ++n) {   // longitudinal, f = n c_L / (2 a)
+        const double f = n * cl / (2.0 * a);
+        if (f <= kFMax) body.modes.push_back({f, material_damping(f, mat.tan_phi), 1.0, 8.0 * M});
+    }
+    std::stable_sort(body.modes.begin(), body.modes.end(),
+                     [](const Mode& p, const Mode& q) { return p.freq < q.freq; });
+    body.mass = M;
+    body.mat = material(material_name);
+    body.area = a * b;
+    body.contact_radius = 0.0;
+    body.box_a = a; body.box_b = b; body.box_c = c;
+    auto cm = [](double v) { return std::to_string(static_cast<int>(std::lround(v * 100))); };
+    body.slug = material_name + "-block-" + cm(a) + "x" + cm(b) + "x" + cm(c) + "cm";
+    body.description = "solid " + material_name + " block";
+    return body;
+}
+
+double plate_mode_fmax(double a, double b, double thickness, const Material& mat) {
+    const double D = mat.E * thickness * thickness * thickness / (12.0 * (1.0 - mat.nu * mat.nu));
+    const double n20 = 0.5 * a * b * kPlateModeFMax * std::sqrt(mat.rho * thickness / D);
+    return n20 <= kPlateModeBudget ? kPlateModeFMax : kPlateModeFMaxLarge;
+}
+
 std::vector<Mode> plate_ss_modes(double a, double b, double thickness,
                                  const Material& mat, double tan_phi, double x,
                                  double y, double f_max, double* mass_out) {
@@ -124,10 +169,14 @@ double coincidence_freq(double h, const Material& phys) {
 }
 
 double sigma_plate(double f, double a, double b, double h, const Material& phys) {
-    // Maidanik average, simply supported baffled plate (radiation.sigma_plate)
+    // Maidanik (1962) average, simply supported baffled plate, corner term as
+    // corrected in the 1975 erratum (radiation.sigma_plate). A panel small
+    // against the wavelength uses Eq. (2.42); log-log blend over one octave.
     double fc = coincidence_freq(h, phys);
     double lc = kCAir / fc, S = a * b, P = 2.0 * (a + b);
     double s_cap = std::sqrt(a / lc) + std::sqrt(b / lc);
+    const double f_hi = kCAir / (kPi * std::max(a, b));   // 1/2 k l_max = 1
+    const double f_lo = 0.5 * f_hi;                         // 1/2 k l_max = 1/2
     double s;
     if (f >= fc) {
         s = (f > fc) ? std::pow(1.0 - fc / f, -0.5) : s_cap;
@@ -141,6 +190,11 @@ double sigma_plate(double f, double a, double b, double h, const Material& phys)
             corner = 8.0 * lc * lc / (std::pow(kPi, 4) * S) * (1.0 - 2.0 * al * al) /
                      (al * std::sqrt(1.0 - al * al));
         s = corner + edge;
+        if (f < f_hi) {
+            const double s_small = 4.0 / std::pow(kPi, 4) * P * lc / S * al;
+            const double t = (f <= f_lo) ? 0.0 : std::log(f / f_lo) / std::log(f_hi / f_lo);
+            s = s_small * std::pow(s / s_small, t);
+        }
     }
     return std::min(s, s_cap);
 }
@@ -180,7 +234,8 @@ Body floor_body(const std::string& slug) {
     b.slug = slug;
     b.description = sp.desc;
     double M = 0.0;
-    b.modes = plate_ss_modes(sp.a, sp.b, sp.h, mat, sp.loss, 0.37, 0.43, 10000.0, &M);
+    b.modes = plate_ss_modes(sp.a, sp.b, sp.h, mat, sp.loss, 0.37, 0.43,
+                             plate_mode_fmax(sp.a, sp.b, sp.h, mat), &M);
     b.mass = M;
     b.area = sp.a * sp.b;
     b.contact_radius = 0.0;
@@ -215,7 +270,11 @@ Body box_body(double a, double b_, double c, const std::string& material_name,
     const Material& mat = material(material_name);
     Body b;
     b.mass = mat.rho * wall * 2.0 * (a * b_ + a * c + b_ * c);
-    b.modes = plate_ss_modes(a, b_, wall, mat, loss, contact_x, contact_y, 10000.0, nullptr);
+    // a box keeps the 10 kHz cap: a thin sheet-metal bottom has dozens of
+    // modes above it, which a slide drove into a 14 kHz hiss (metal box slide
+    // references fall 35-50 dB by 9-18 kHz)
+    b.modes = plate_ss_modes(a, b_, wall, mat, loss, contact_x, contact_y,
+                             kPlateModeFMaxLarge, nullptr);
     b.mat = mat;
     b.area = a * b_;
     b.contact_radius = 0.0;
@@ -226,6 +285,20 @@ Body box_body(double a, double b_, double c, const std::string& material_name,
     b.slug = word + "-box-" + cm(a) + "x" + cm(b_) + "x" + cm(c) + "cm";
     b.description = word + " box, empty, sliding on its bottom panel";
     return b;
+}
+
+void add_box_contents(Body& box, double kg, double loss) {
+    if (kg <= 0.0 || !box.rad.plate) return;
+    const double M = box.rad.phys.rho * box.rad.a * box.rad.b * box.rad.h;   // bottom panel
+    const double fr = std::sqrt(M / (M + kg)), mr = (M + kg) / M;
+    for (Mode& m : box.modes) {
+        m.freq *= fr;
+        m.decay = m.decay * fr + kPi * m.freq * loss;
+        m.mass *= mr;
+    }
+    box.mass += kg;
+    box.rad.added_areal_mass += kg / (box.rad.a * box.rad.b);
+    box.description += ", with contents";
 }
 
 Body plank_body(double L, double w, double t, const std::string& material_name,
@@ -241,6 +314,14 @@ Body plank_body(double L, double w, double t, const std::string& material_name,
     b.slug = material_name + "-plank";
     b.description = material_name + " plank lying flat on its broad face";
     return b;
+}
+
+double plate_point_impedance(const Body& body) {
+    if (!body.rad.plate) return 0.0;
+    const Material& ph = body.rad.phys;
+    const double h = body.rad.h;
+    const double D = ph.E * h * h * h / (12.0 * (1.0 - ph.nu * ph.nu));
+    return 8.0 * std::sqrt(D * (ph.rho * h + body.rad.added_areal_mass));
 }
 
 double plate_contact_mass(const Body& body, double fallback) {
@@ -267,13 +348,14 @@ void SoundingBody::setup(const Body& body, double fs) {
     for (std::size_t i = 0; i < body.modes.size(); ++i) {
         const Mode& m = body.modes[i];
         double sig = sigma_of(body, m.freq);
-        double w = velocity_to_pressure(sig, body.area);
+        const double s_rad = body.rad.plate ? body.area : compact_radiating_area(body.area);
+        double w = velocity_to_pressure(sig, s_rad);
         Mode q = m;
         // each mode reaches the listener with its own sign (energy = sum of
         // modal powers), and loses the energy it radiates (radiation damping
         // rho c sigma S / 2M) -- proto bodies.body_sound
         q.gain = mode_sign(i) * w * std::sqrt(m.mass / body.mass);
-        q.decay += kRhoAir * kCAir * sig * body.area / (2.0 * body.mass);
+        q.decay += kRhoAir * kCAir * sig * s_rad / (2.0 * body.mass);
         weighted.push_back(q);
     }
     has_modes_ = !weighted.empty();
@@ -282,9 +364,12 @@ void SoundingBody::setup(const Body& body, double fs) {
     // with the force, low-passed at coincidence (proto bodies.forced_radiation)
     forced_gain_ = 0.0;
     if (body.rad.plate) {
-        double rho_s = body.rad.phys.rho * body.rad.h;
+        const double rho_bare = body.rad.phys.rho * body.rad.h;
+        const double rho_s = rho_bare + body.rad.added_areal_mass;
         forced_gain_ = kRhoAir / (2.0 * kPi * kRListen * rho_s);
-        forced_lp_.lowpass(std::min(coincidence_freq(body.rad.h, body.rad.phys), 0.45 * fs), fs);
+        // coincidence f_c ~ sqrt(rho_s / D): a mass-loaded panel's is higher
+        const double fco = coincidence_freq(body.rad.h, body.rad.phys) * std::sqrt(rho_s / rho_bare);
+        forced_lp_.lowpass(std::min(fco, 0.45 * fs), fs);
         forced_hp_on_ = body.rad.forced_fmin > 0.0 && body.rad.forced_fmin < 0.45 * fs;
         if (forced_hp_on_) forced_hp_.highpass(body.rad.forced_fmin, fs);
     }

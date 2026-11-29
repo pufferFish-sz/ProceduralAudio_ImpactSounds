@@ -15,6 +15,10 @@ namespace {
 
 constexpr double kHandLoss = 0.02;    // grip damping of a held object (preset)
 constexpr double kRestLoss = 0.10;    // resting on a face (scenes/drag.CONTACT_LOSS)
+// A solid block resting on its face: its modes are whole-body bending, the
+// contact touches them at a face, and a slid brick rings with Q ~ 150-250
+// (brick_small.wav: peaks ~23 Hz wide at 3.6-15 kHz). Fit; plates keep kRestLoss.
+constexpr double kBlockRestLoss = 0.002;
 
 double clamp01(double x) { return std::min(1.0, std::max(0.0, x)); }
 
@@ -72,7 +76,9 @@ void apply_mount(Body& b, const BodyDesc& d) {
             break;
         case Mount::Resting:
             b.fixed = true;                                    // the support carries it
-            add_contact_damping(b, kRestLoss);
+            if (is_solid_block(d)) add_contact_damping(b, kBlockRestLoss);
+            else if (d.shape == Shape::Box) add_box_contact(b);
+            else add_contact_damping(b, kRestLoss);
             break;
         case Mount::BuiltIn:
             b.fixed = true;
@@ -95,7 +101,7 @@ const char* mount_name(Mount m) {
 }
 
 const char* finish_name(Finish f) {
-    static const char* n[] = {"Bare", "Polished", "Tiled", "Carpeted"};
+    static const char* n[] = {"Bare", "Polished", "Tiled", "Carpeted", "Foam"};
     int i = static_cast<int>(f);
     return (i >= 0 && i < static_cast<int>(Finish::Count)) ? n[i] : "?";
 }
@@ -116,17 +122,24 @@ Finish floor_finish(const BodyDesc& d) {
     return (d.shape == Shape::Panel || d.shape == Shape::Ground) ? d.finish : Finish::Bare;
 }
 
+const double kContentsLoss = 0.3;
+
 const char* texture_of(const BodyDesc& d) {
     switch (floor_finish(d)) {
         case Finish::Polished: return "varnished-wood-floor";   // 1.5 um, smooth coat
         case Finish::Tiled: return "tile-floor";
         case Finish::Carpeted: return "rug";
+        case Finish::Foam: return "foam-mat";
         default: break;
     }
     const std::string& m = d.material;
-    if (m == "wood" || m == "cardboard") return "wood-floor";
-    if (m == "metal") return "steel-plate-floor";
-    if (m == "glass" || m == "ceramic") return "tile-floor";        // smooth, hard
+    // boards under a metre (cutting boards, shelves, table tops) have no
+    // floor-board joints and are kept clean
+    const bool board = d.size < 1.0;
+    if (m == "wood" || m == "cardboard") return board ? "wood-board" : "wood-floor";
+    if (m == "metal") return "steel-plate";                          // plain plate, no tread
+    if (m == "glass") return "glass-pane";
+    if (m == "ceramic") return "tile-floor";                         // smooth, hard
     if (m == "plastic") return "varnished-wood-floor";              // smooth
     return "concrete-slab";                                         // concrete, stone, rubber
 }
@@ -135,6 +148,7 @@ std::string contact_material(const BodyDesc& d) {
     const Finish f = floor_finish(d);
     if (f == Finish::Tiled) return "ceramic";
     if (f == Finish::Carpeted) return "carpet";
+    if (f == Finish::Foam) return "foam";
     return d.material;
 }
 
@@ -142,7 +156,7 @@ double size_min(Shape s) {
     switch (s) {
         case Shape::Ball: return 0.005;
         case Shape::Stick: return 0.05;
-        case Shape::Box: return 0.05;
+        case Shape::Box: return 0.02;   // down to dice: a 1" steel cube (drop recordings)
         case Shape::Panel: return 0.2;
         case Shape::Ground: return 1.0;
         default: return 0.01;
@@ -222,6 +236,33 @@ Body slab_body(const std::string& material_name, double span, double thickness,
     return b;
 }
 
+double box_contact_loss(const Material& m) {
+    const std::string& n = m.name;
+    // tin impact reference: T60 ~0.6 s from 1 to 4 kHz, a total loss of ~0.001-0.004;
+    // the material's 0.002 (assembled_loss) already accounts for it
+    if (n == "metal" || n == "glass" || n == "ceramic") return 0.0005;
+    if (n == "wood") return 0.03;
+    return kRestLoss;   // cardboard, plastic, rubber: 0.10
+}
+
+double box_rest_decay(const Material& m) {
+    const std::string& n = m.name;
+    return (n == "metal" || n == "glass" || n == "ceramic") ? 3.5 : 0.0;
+}
+
+void add_box_contact(Body& box) {
+    add_contact_damping(box, box_contact_loss(box.mat));
+    const double d = box_rest_decay(box.mat);
+    for (Mode& m : box.modes) m.decay += d;
+}
+
+bool is_solid_block(const BodyDesc& d) {
+    if (d.shape != Shape::Box) return false;
+    if (d.material == "stone" || d.material == "concrete") return true;
+    const double size = std::min(size_max(d.shape), std::max(size_min(d.shape), d.size));
+    return d.thickness >= size / 3.0;
+}
+
 Body make_body(const BodyDesc& d) {
     const double size = std::min(size_max(d.shape), std::max(size_min(d.shape), d.size));
     const double h = d.thickness > 0.0 ? d.thickness
@@ -251,10 +292,24 @@ Body make_body(const BodyDesc& d) {
             break;
         }
         case Shape::Box: {
+            if (is_solid_block(d)) {
+                const bool rock = d.material == "stone" || d.material == "concrete";
+                const bool wall_met = d.thickness >= size / 3.0;
+                double bw, ht;
+                if (rock && !wall_met) {   // a brick: size x size/2 x height
+                    bw = 0.5 * size;
+                    ht = std::min(d.thickness > 0.0 ? d.thickness : size / 3.0, bw);
+                } else {   // walls met: square cross-section = thickness (= size: a cube)
+                    bw = ht = std::min(std::max(d.thickness, size / 3.0), size);
+                }
+                b = block_body(size, bw, ht, d.material, 0.5 - 0.5 * clamp01(d.hit));
+                break;
+            }
             double x, y;
             plate_point(d.hit, x, y);
             b = box_body(size, size * 2.0 / 3.0, size * 2.0 / 3.0, d.material, h,
                          assembled_loss(mat), d.material, x, y);
+            add_box_contents(b, d.contents, kContentsLoss);
             break;
         }
         case Shape::Panel: {
@@ -262,7 +317,7 @@ Body make_body(const BodyDesc& d) {
             plate_point(d.hit, x, y);
             const double a = size, bb = 0.5 * size;
             const double loss = d.mount == Mount::BuiltIn ? installed_loss(mat) : assembled_loss(mat);
-            b.modes = plate_ss_modes(a, bb, h, mat, loss, x, y, 10000.0, &M);
+            b.modes = plate_ss_modes(a, bb, h, mat, loss, x, y, plate_mode_fmax(a, bb, h, mat), &M);
             b.mass = M;
             b.mat = mat;
             b.area = a * bb;
@@ -291,7 +346,8 @@ Body make_body(const BodyDesc& d) {
         b.rad.forced_fmin = f1;
     }
     if (d.shape != Shape::Ground) apply_mount(b, d);
-    if (floor_finish(d) == Finish::Tiled || floor_finish(d) == Finish::Carpeted) {
+    if (floor_finish(d) == Finish::Tiled || floor_finish(d) == Finish::Carpeted ||
+        floor_finish(d) == Finish::Foam) {
         b.mat = material(contact_material(d));   // touched through the covering
     }
     return b;
@@ -357,7 +413,7 @@ std::unique_ptr<ContactVoice> make_pair_voice(const BodyDesc& object, const Body
     Body o = make_body(object), t = make_body(target);
     // a box meeting a floor lands on its bottom face (catalog boxes do the same)
     if (object.shape == Shape::Box && t.fixed && object.mount != Mount::Resting)
-        add_contact_damping(o, kRestLoss);
+        is_solid_block(object) ? add_contact_damping(o, kBlockRestLoss) : add_box_contact(o);
     const double e = pair_restitution(o.mat, t.mat);
     auto v = std::make_unique<ContactVoice>();
     v->prepare(fs, o, t);

@@ -146,6 +146,16 @@ bool Decimator::push(double x, double& out) {
 // ------------------------------------------------------------ biquad
 
 void Biquad::lowpass(double fc, double fs, double q) {
+    set_lowpass(fc, fs, q);
+    reset();
+}
+
+void Biquad::highpass(double fc, double fs, double q) {
+    set_highpass(fc, fs, q);
+    reset();
+}
+
+void Biquad::set_lowpass(double fc, double fs, double q) {
     // RBJ low-pass; with q = 1/sqrt(2) identical to scipy butter(2, fc, fs)
     double w0 = 2.0 * kPi * fc / fs;
     double cw = std::cos(w0), sw = std::sin(w0);
@@ -156,10 +166,9 @@ void Biquad::lowpass(double fc, double fs, double q) {
     b2 = b0;
     a1 = -2.0 * cw / a0;
     a2 = (1.0 - alpha) / a0;
-    x1 = x2 = y1 = y2 = 0.0;
 }
 
-void Biquad::highpass(double fc, double fs, double q) {
+void Biquad::set_highpass(double fc, double fs, double q) {
     // RBJ high-pass
     double w0 = 2.0 * kPi * fc / fs;
     double cw = std::cos(w0), sw = std::sin(w0);
@@ -170,13 +179,12 @@ void Biquad::highpass(double fc, double fs, double q) {
     b2 = b0;
     a1 = -2.0 * cw / a0;
     a2 = (1.0 - alpha) / a0;
-    x1 = x2 = y1 = y2 = 0.0;
 }
 
 void ClickFilter::setup(double area, double fs) {
     double a = std::sqrt(area / kPi);
     double w0 = kCAir / a;
-    double K = kRhoAir * kCAir * std::sqrt(area / (2.0 * kPi)) / kRListen;
+    double K = kRhoAir * kCAir * std::sqrt(compact_radiating_area(area) / (2.0 * kPi)) / kRListen;
     // prewarp at w0, kept below Nyquist (tiny objects: w0 above the band,
     // where H is a pure differentiator K s / (2 w0^2) anyway)
     double wp = std::min(w0, 0.8 * kPi * fs);

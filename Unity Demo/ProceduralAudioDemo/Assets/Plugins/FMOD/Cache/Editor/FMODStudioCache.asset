@@ -717,7 +717,7 @@ MonoBehaviour:
   Path: Assets/FMODBuild/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639305513018057867
+  lastModified: 639309013312633452
   FileSizes:
   - Name: 
     Value: 1914
@@ -1053,7 +1053,7 @@ MonoBehaviour:
   Path: Assets/FMODBuild/Desktop/Impacts.assets.bank
   Name: Impacts.assets
   StudioPath: bank:/Impacts.assets
-  lastModified: 639305564523811564
+  lastModified: 639309013311417087
   FileSizes: []
   Exists: 1
 --- !u!114 &-4123994747871865897
@@ -1385,7 +1385,7 @@ MonoBehaviour:
   Path: Assets/FMODBuild/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639305513017825151
+  lastModified: 639309013312321211
   FileSizes: []
   Exists: 1
 --- !u!114 &-2469247908509052993
@@ -1925,7 +1925,7 @@ MonoBehaviour:
   - {fileID: -2471765802380895646}
   StringsBanks:
   - {fileID: -5786446080486014710}
-  cacheTime: 639305564523811564
+  cacheTime: 639309013312633452
   cacheVersion: 131637
 --- !u!114 &40617218079828859
 MonoBehaviour:
@@ -3173,7 +3173,7 @@ MonoBehaviour:
   Path: Assets/FMODBuild/Desktop/Master.assets.bank
   Name: Master.assets
   StudioPath: bank:/Master.assets
-  lastModified: 639305513017941945
+  lastModified: 639309013312483315
   FileSizes: []
   Exists: 1
 --- !u!114 &6197610631382915061
@@ -3783,6 +3783,6 @@ MonoBehaviour:
   Path: Assets/FMODBuild/Desktop/Impacts.bank
   Name: Impacts
   StudioPath: bank:/Impacts
-  lastModified: 639305564523556128
+  lastModified: 639309013310868901
   FileSizes: []
   Exists: 1

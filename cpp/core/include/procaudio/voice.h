@@ -100,6 +100,7 @@ public:
 private:
     struct Scheduled { long long at; double v, m_eff; };
     void push_scheduled(long long at, double v, double m_eff);
+    void setup_slide_isolation(const SlideParams& p);
 
     double fs_ = 48000.0;
     Body object_, floor_;
@@ -118,6 +119,14 @@ private:
     double tgt_delay_ = 0.0;               // samples, 0 = none (fixed targets)
     double tgt_hist_[64] = {};
     unsigned tgt_pos_ = 0;
+    // A soft covering (rug, foam mat) on a stiff floor isolates the floor
+    // from a slide: the slider rests on the covering's spring, so the floor
+    // gets the slide force through a mass-spring isolator, a 2nd-order
+    // low-pass at the slider-on-floor resonance SlideParams::body_fc.
+    // Impacts and rolling still reach the floor unfiltered (their contact
+    // solves already include the soft contact).
+    Biquad slide_iso_;
+    bool slide_iso_on_ = false;
     double mu_ref_ = 0.3, v_ref_ = 1.0, e_drop_ = -1.0;
     long long now_ = 0;                // samples processed
     Scheduled sched_[64];              // pending drop hits (sorted by time)

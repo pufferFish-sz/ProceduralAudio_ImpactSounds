@@ -31,6 +31,14 @@ target_include_directories(procaudio_core PUBLIC core/include)
 add_executable(procaudio_render tools/render.cpp)
 target_link_libraries(procaudio_render PRIVATE procaudio_core)
 
+# first impact of a drop vs the recorded drops (proto/analysis/drop_grid.py)
+add_executable(procaudio_drop_grid tools/drop_grid.cpp)
+target_link_libraries(procaudio_drop_grid PRIVATE procaudio_core)
+
+# slide model vs the recorded sliding set (proto/analysis/slide_grid.py)
+add_executable(procaudio_slide_grid tools/slide_grid.cpp)
+target_link_libraries(procaudio_slide_grid PRIVATE procaudio_core)
+
 enable_testing()
 add_executable(procaudio_tests tests/test_core.cpp)
 target_link_libraries(procaudio_tests PRIVATE procaudio_core)

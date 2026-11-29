@@ -76,6 +76,21 @@ const Material& material(const std::string& name) {
         add("concrete", 30e9, 2400.0, 0.20, 0.0);    // surface-only entries
         add("ceramic", 60e9, 2300.0, 0.22, 0.0);
         add("carpet", 0.2e6, 200.0, 0.30, 0.0);
+        add("foam", 10e6, 120.0, 0.30, 0.0);         // EVA foam tiles (surface only)
+        auto slip = [&](const char* n, double stick, double len, double tau) {
+            Material& q = m.at(n);
+            q.stick = stick; q.slip_len = len; q.slip_tau = tau;
+        };
+        slip("rubber", 0.15, 20e-6, 15e-6);
+        slip("foam", 0.5, 30e-6, 20e-6);
+        slip("cardboard", 0.08, 50e-6, 20e-6);
+        slip("plastic", 0.3, 100e-6, 20e-6);
+        slip("glass", 0.3, 2e-3, 10e-6);
+        slip("metal", 0.2, 1e-3, 10e-6);
+        slip("ceramic", 0.15, 1e-3, 10e-6);
+        slip("wood", 0.05, 200e-6, 20e-6);
+        slip("stone", 0.05, 500e-6, 10e-6);
+        slip("concrete", 0.05, 500e-6, 10e-6);
         return m;
     }();
     return table.at(name);

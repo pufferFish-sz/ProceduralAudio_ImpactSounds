@@ -1,0 +1,35 @@
+Bamboo|Cardboard Box|0.5
+Bamboo|Glass Cube|0.5
+Bamboo|Glass Sphere|0.5
+Bamboo|Metal Cube|0.5
+Bamboo|Metal Sphere|0.5
+Bamboo|Rubber Cube|0.5
+Bamboo|Rubber Sphere|0.5
+Bamboo|Wooden Cube|0.5
+Bamboo|Wooden Sphere|0.5
+Bumped Foam|Cardboard Box|0.2
+Bumped Foam|Glass Cube|0.2
+Bumped Foam|Glass Sphere|0.2
+Bumped Foam|Metal Cube|0.2
+Bumped Foam|Metal Sphere|0.2
+Bumped Foam|Rubber Cube|0.2
+Bumped Foam|Rubber Sphere|0.2
+Bumped Foam|Wooden Cube|0.2
+Bumped Foam|Wooden Sphere|0.2
+Glass|Cardboard Box|0.2
+Glass|Glass Cube|0.2
+Glass|Glass Sphere|0.2
+Glass|Metal Cube|0.2
+Glass|Metal Sphere|0.2
+Glass|Rubber Sphere|0.2
+Glass|Wooden Cube|0.2
+Glass|Wooden Sphere|0.2
+Metal|Cardboard Box|0.5
+Metal|Glass Cube|0.5
+Metal|Glass Sphere|0.5
+Metal|Metal Cube|0.5
+Metal|Metal Sphere|0.5
+Metal|Rubber Cube|0.5
+Metal|Rubber Sphere|0.5
+Metal|Wooden Cube|0.5
+Metal|Wooden Sphere|0.5

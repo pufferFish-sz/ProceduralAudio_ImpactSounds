@@ -43,7 +43,7 @@ var ProcAudio = (function () {
     var SHAPES = ["Ball", "Stick", "Box", "Panel", "Ground"];
     var MATERIALS = ["metal", "glass", "wood", "plastic", "rubber", "stone", "cardboard",
                      "concrete", "ceramic"];
-    var FINISHES = ["Bare", "Polished", "Tiled", "Carpeted"];
+    var FINISHES = ["Bare", "Polished", "Tiled", "Carpeted", "Foam"];   // pa::Finish order
     var MOUNTS = ["Free", "Held", "Resting", "Built-in"];
     var MOTIONS = ["Impact", "Drop", "Roll", "Slide"];
     var RENDERS = ["Both", "Object only", "Target only"];

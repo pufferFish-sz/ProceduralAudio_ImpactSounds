@@ -115,6 +115,67 @@ struct SlideParams {
     int oversample = 1;
     uint64_t seed = 0;
     std::size_t tile_points = std::size_t(1) << 18;   // 5.2 m surface tile
+    // Micro-roughness band (hf_gain 0 = off, the golden-test reference).
+    // The tracks' tables only hold roughness down to the contact sizes
+    // sigma_lo..sigma_hi (tens of um): their force dies above ~v / (2 pi
+    // sigma), a few hundred Hz at hand speeds, while real slides stay flat
+    // to ~10 kHz. The band continues the same roughness spectrum past that
+    // point as shaped noise, with no table: force PSD
+    //   S_F(f) = m^2 (2 pi f)^4 S_z(f / v) / v,
+    //   S_z(k) = S_z(k_x) (k / k_x)^-hf_gamma above the crossover k_x,
+    // high-passed at k_x (where the tables hand over) and low-passed at
+    // v / (2 pi hf_sigma). Its level grows as v^((hf_gamma - 1) / 2) and its
+    // force spectrum slopes as f^(4 - hf_gamma).
+    // Overall gain on the slide force (1 = as computed). The recordings
+    // compare levels only RELATIVELY, so the absolute level is a calibration:
+    // the catalog keeps it where the micro band's arrival found it (the demo's
+    // FMOD mix was set by ear against that level).
+    double out_gain = 1.0;
+    // Whole-body following (body_mass 0 = off). Below the contact resonance
+    // body_fc = sqrt(k_c / M) / 2 pi the WHOLE slider rides the surface's coarse
+    // roughness (averaged over its tracks), so that part of the force scales
+    // with its mass: F = M z''_avg, low-passed at body_fc, unable to pull
+    // (>= -M g) and soft-limited above. The tracks' small contact mass m_p is
+    // what follows above it. Without this a 3 kg brick and a 50 g block sound
+    // equally light: no rumble (a slid brick has 27-69 % of its energy below
+    // 300 Hz: brick_small / brick_grainy.wav). set_body().
+    double body_mass = 0.0, body_fc = 0.0;
+    // the share of the tracks' coarse-roughness acceleration the whole body
+    // follows: a face bridges most asperities and rests on a few (fit to the
+    // brick recordings' low-frequency share)
+    double body_follow = 1.0;
+    void set_body(double mass, const Material& a, const Material& b);
+    double hf_gain = 0.0;     // amplitude multiplier on the physical level
+    double hf_gamma = 0.0;    // micro-roughness PSD slope (0: rough_gamma)
+    double hf_sigma = 1e-6;   // m, micro contact size (upper cutoff)
+    // Contact softness: the micro band is low-passed (2nd order) at
+    // contact_fc (Hz; 0 = none). A soft covering (foam, carpet) cannot push
+    // the slider through micro-roughness at kHz rates. set_contact().
+    double contact_fc = 0.0;
+    // Thin-walled slider (slider_Z > 0: its face's point impedance, N s/m):
+    // the micro band's force is m (2 pi f)^2 z only while the face is stiffer
+    // than the contact mass; above f_z = Z / (2 pi m) the sheet gives way and
+    // the force falls a further 6 dB/oct (one-pole low-pass). A 1 mm tin box
+    // bottom: ~2.5 kHz (metal box slide references are dark, centroid
+    // 0.4-0.8 kHz). Solid bodies: 0, no limit.
+    double slider_Z = 0.0;
+    // Slip band (slip_gain 0 = off): stick-slip micro-slips as a shot noise,
+    // events every slip_len of travel (Poisson), each a +-exp(-t / slip_tau)
+    // force pulse with an exponentially distributed size of mean
+    //   A(v) = slip_gain * stick * (v / 0.1 m/s)^((hf_gamma - 2) / 2)  (N),
+    // so its power follows the same v^(hf_gamma - 1) as the micro band.
+    // Dense short slips (rubber, foam) are a bright hiss; sparse ones
+    // (mirror-smooth glass or metal on itself) a chatter. set_slip().
+    double slip_gain = 0.0, stick = 0.0, slip_len = 1e-3, slip_tau = 20e-6;
+    void set_contact(const Material& a, const Material& b);
+    void set_slip(const Material& a, const Material& b);
+    // roughness of the surface the tables were built from (set_roughness)
+    double rough_h_rms = 0.0, rough_gamma = 2.6, rough_share = 0.0;
+    void set_roughness(const SurfaceSpec& s) {
+        rough_h_rms = s.h_rms;
+        rough_gamma = s.gamma;
+        rough_share = s.reson_share;
+    }
 };
 
 // Surface-profile slide exciter. process(): one SIGNED audio-rate velocity
@@ -143,6 +204,38 @@ private:
         double k_asp = 0.0;
     };
     void setup_common(double fs, const SlideParams& p);
+    void setup_hf(const std::vector<double>& sigmas);
+    double process_hf(double speed);
+    double process_slip(double speed);
+    Biquad hf_ct_;            // contact softness low-pass
+    // The same contact low-pass on the tracks' force (following, landings,
+    // whole-body term): a soft covering cannot push the slider through its
+    // pile at kHz rates either (2026-11-22; plugin_body_design.md Part 13).
+    Biquad tr_ct_;
+    double hf_z_a_ = 0.0, hf_z_y_ = 0.0;   // thin-slider one-pole (a = 0: off)
+    bool hf_ct_on_ = false;
+    bool slip_on_ = false;
+    double slip_state_ = 0.0, slip_decay_ = 0.0;
+    Rng slip_rng_{0};
+    // micro-roughness band, at the output rate
+    struct Shelf {   // first-order section (tilt filter)
+        double b0 = 1, b1 = 0, a1 = 0, x1 = 0, y1 = 0;
+        double process(double x) {
+            double y = b0 * x + b1 * x1 - a1 * y1;
+            x1 = x; y1 = y;
+            return y;
+        }
+    };
+    static constexpr int kMaxShelves = 8;
+    Shelf tilt_[kMaxShelves];
+    int n_tilt_ = 0;
+    Biquad hf_hp_, hf_lp1_, hf_lp2_;
+    Rng hf_rng_{0};
+    bool hf_on_ = false;
+    double hf_kx_ = 0.0;      // 1/m, crossover from the tables
+    double hf_c_ = 0.0;       // noise std = hf_c_ * v^((hf_gamma - 1) / 2)
+    double hf_gamma_ = 2.6, hf_v_ = -1.0, hf_std_ = 0.0;
+    int hf_count_ = 0;
     // Long landing pulses (soft floors: a rug's contacts last ~70 ms, 14k
     // samples at fs_s, and land ~8000 times a second) as resonator bins
     // instead of sample-by-sample writes. A half-sine pulse of length L is the
@@ -182,6 +275,8 @@ private:
     int os_ = 1, n_on_ = 1;
     double fs_ = 48000.0, fs_s_ = 48000.0, wobble_rms_ = 1.0;
     double v_prev_ = 0.0, v_last_ = 0.0, last_out_ = 0.0;
+    Biquad body_lp1_, body_lp2_;   // whole-body following, at fs_s
+    bool body_on_ = false;
     bool started_ = false;
     long long moving_steps_ = 0, flight_steps_ = 0, landings_ = 0;
 };

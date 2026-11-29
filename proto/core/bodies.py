@@ -30,7 +30,7 @@ from .contact import force_at_rate
 from .impact import hertz_stiffness, simulate_impact
 from .modal_bank import ModalBank, Mode
 from .radiation import (C_AIR, R_LISTEN, RHO_AIR, accel_to_pressure, coincidence_freq,
-                        sigma_of, velocity_to_pressure)
+                        radiating_area, sigma_of, velocity_to_pressure)
 from .materials import PHYSICAL
 from .shapes import bar, plate_ss, sphere
 
@@ -136,8 +136,9 @@ def body_sound(body: Body, force: np.ndarray, fs: int, sign: float) -> dict:
     if body.modes:
         f_n = np.array([m.freq for m in body.modes])
         sig = sigma_of(body.radiator, body.area, f_n)
-        w = velocity_to_pressure(sig, body.area)
-        d_rad = RHO_AIR * C_AIR * sig * body.area / (2.0 * body.mass)
+        s_rad = radiating_area(body.radiator, body.area)
+        w = velocity_to_pressure(sig, s_rad)
+        d_rad = RHO_AIR * C_AIR * sig * s_rad / (2.0 * body.mass)
         weighted = [Mode(freq=m.freq, decay=m.decay + float(dr), mass=m.mass,
                          gain=float(mode_sign(i) * wn * np.sqrt(m.mass / body.mass)))
                     for i, (m, wn, dr) in enumerate(zip(body.modes, w, d_rad))]

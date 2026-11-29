@@ -1053,3 +1053,77 @@ the golden tests still pass (18/18).
   half that.
 - **Very smooth pairs are near silent** (held steel ball on polished wood:
   -107 dBFS).
+
+---
+
+## Part 13 — A rug isolates the floor from a slide (2026-11-22)
+
+### 13.1 What was wrong
+
+The level survey (`procaudio_render levels`) put slides on the carpeted
+wooden floor among the loudest cases, above polished wood and often above
+concrete: a 30 cm wooden box at 0.3 m/s, 71 dB SPL on carpet against 42 dB
+on polished wood. It predates the slide changes of 2026-11-21, which had
+already lowered it by 15-20 dB. Rolling on carpet was fine (25-29 dB), as
+rolling goes through a Hertz contact that uses the carpet's softness.
+
+Cause, measured on the stems of the wooden box at 0.3 m/s:
+- The slide tracks trace the rug's surface preset (`rug`: 150 um rms on
+  3 mm tufts, the roughest in the catalog) as if it were rigid. Only the
+  micro-roughness band is softened by the covering (`contact_fc`).
+- That force drove the wooden floor under the rug: floor stem 63.5 dB, almost
+  all of it at 100-300 Hz, against 34.8 dB on polished wood.
+
+### 13.2 What changed (`voice.h`, `voice.cpp`)
+
+Under a soft covering (contact material below 1 % of the stiffness of the
+plate under it: carpet, foam; not tiles or varnish), the floor gets its own
+copy of the slide force, low-passed (2nd order) at the model's slider-on-floor
+resonance `SlideParams::body_fc`: the slider rests on the covering's spring,
+a mass-spring isolator. The object still gets the full force; impacts and
+rolling still reach the floor unfiltered.
+
+`body_fc` comes from k = 2 E* 5 mm (a face on a few contact points), 5-15 Hz
+on carpet for 0.3-2 kg. A face fully supported by the pile would be stiffer
+(a resonance of a few hundred Hz) and isolate less; this is the model's
+existing assumption, kept for consistency.
+
+### 13.3 Result
+
+- Survey: only the 15 slides on carpet changed (of 304 cases); impacts,
+  drops, rolling and every other floor are identical.
+- Wooden box at 0.3 m/s on carpet: floor stem 63.5 -> 16.2 dB.
+- Sticks on carpet now sit with polished wood (held stick at 0.3 m/s:
+  46 -> 25 dB, polished 22 dB).
+
+### 13.4 The object's own sound: contact low-pass on the tracks
+
+After 13.2, boxes on carpet were still too loud from the box itself: 50-70 dB
+SPL at 0.3-1 m/s against 29-55 dB on polished wood. The same rigid tracing of
+the pile drives the box's own modes.
+
+Change (`sliding.cpp`, `exciters.h`; agreed before editing): the tracks' force (following,
+landings, whole-body term) now goes through the same 2nd-order contact
+low-pass at `contact_fc` that the micro band already had (~300 Hz on carpet,
+~2 kHz for rubber or foam, above the band for hard pairs).
+
+Result:
+- Survey: again only the 15 carpet slides changed (0 to -13 dB). Wooden box
+  at 0.3 m/s: 67 -> 55 dB; at 1 m/s 75 -> 62 dB.
+- `slide_grid` against the recordings (relative scores): unchanged to within
+  0.03 dB (band shape 11.75, object loudness 11.22, board loudness 15.16 ->
+  15.15 dB), so the recorded rubber and foam slides are not affected.
+
+### 13.5 Still wrong
+
+Boxes on carpet remain 7-20 dB louder than on polished wood (wooden box at
+0.3 m/s: 55 against 42 dB), though they now sit at or below concrete. What is
+left is below the ~300 Hz cutoff: the slider traces the rug's 3 mm tufts at
+~100 Hz. A lower cutoff from the pile's own Hertz resonance (~110 Hz) went
+further in a scratch build, but the current soft-contact switch would also
+apply it to wood on polished wood, so it needs a separate rule for what
+counts as a soft covering. Not done.
+
+The Foam_Ground slides in `slide_grid` were already too bass-heavy before
+this (model +7 dB at 125 Hz re 1 kHz against -25 dB recorded); unrelated to
+this change.

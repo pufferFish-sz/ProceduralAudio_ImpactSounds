@@ -89,7 +89,7 @@ int main(int argc, char** argv) {
     // an FMOD Studio "Play": new instance, parameters, play
     FMOD::DSP* dsp = nullptr;
     FMOD::Channel* ch = nullptr;
-    // Level presets of procaudio_fmod.plugin.js: Impact/Drop 0, Roll +35, Slide +50 dB
+    // Level presets of procaudio_fmod.plugin.js: Impact/Drop 0, Roll +35, Slide +20 dB
     auto play = [&](const Settings& s, int motion, float speed, float impact, double* ms) -> int {
         if (ch) {   // the update renders one more block: count it, label it
             ch->stop();
@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
         // one Speed knob: the hit / landing speed for Impact and Drop, the
         // rolling / sliding speed for Roll and Slide
         CHECK(dsp->setParameterFloat(P_SPEED, motion <= M_DROP ? impact : speed));
-        CHECK(dsp->setParameterFloat(P_LEVEL, motion == 2 ? 35.0f : motion == 3 ? 50.0f : 0.0f));
+        CHECK(dsp->setParameterFloat(P_LEVEL, motion == 2 ? 35.0f : motion == 3 ? 20.0f : 0.0f));
         CHECK(sys->playDSP(dsp, nullptr, false, &ch));
         *ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         return 0;

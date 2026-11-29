@@ -145,6 +145,7 @@ void ContactVoice::prepare(double fs, const Body& object, const Body& floor) {
     tgt_pos_ = 0;
     roll_.reset();
     slide_.reset();
+    slide_iso_on_ = false;
     motion_ = Motion::None;
     now_ = 0;
     n_sched_ = 0;
@@ -159,6 +160,21 @@ void ContactVoice::prepare_roll(const RollParams& p, const SurfaceSpec& surface,
 void ContactVoice::prepare_slide(const SlideParams& p, const SurfaceSpec& surface) {
     slide_ = std::make_unique<SlideExciter>();
     slide_->prepare(fs_, p, surface);
+    setup_slide_isolation(p);
+}
+
+void ContactVoice::setup_slide_isolation(const SlideParams& p) {
+    // A covering counts as soft when its contact material is far softer than
+    // the plate under it: carpet 0.2 MPa or foam 10 MPa on wood, concrete or
+    // steel (GPa). A tiled or polished floor is not. The isolation frequency
+    // is the model's own slider-on-floor resonance body_fc, sqrt(k / M) / 2 pi
+    // with k = 2 E* 5 mm (SlideParams::set_body): a face resting on a few
+    // contact points, 5-15 Hz for 0.3-2 kg on carpet. A face fully supported
+    // by the pile would be stiffer and isolate less.
+    constexpr double kSoftCoverRatio = 0.01;
+    slide_iso_on_ = floor_.rad.plate && floor_.mat.E > 0.0 &&
+                    floor_.mat.E < kSoftCoverRatio * floor_.rad.phys.E && p.body_fc > 0.0;
+    if (slide_iso_on_) slide_iso_.lowpass(std::min(p.body_fc, 0.45 * fs_), fs_);
 }
 
 void ContactVoice::prepare_roll_shared(const RollParams& p, const RollTables& tables) {
@@ -170,6 +186,7 @@ void ContactVoice::prepare_slide_shared(const SlideParams& p,
                                         const std::vector<SplinePtr>& tables) {
     slide_ = std::make_unique<SlideExciter>();
     slide_->prepare_shared(fs_, p, tables);
+    setup_slide_isolation(p);
 }
 
 void ContactVoice::set_smoothing(double tau_s) { smooth_.setup(tau_s, fs_); }
@@ -221,7 +238,7 @@ void ContactVoice::process_stems(double* obj_out, double* floor_out, int n,
     // is computed first and the two modal banks then run over the whole block
     // (SoundingBody::process_block: state in registers, ~4x faster).
     constexpr int kBlock = 256;
-    double F[kBlock];
+    double F[kBlock], Ff[kBlock];   // force on the object, force on the floor
     const std::size_t nb = impact_buf_.size();
     for (int done = 0; done < n; done += kBlock) {
         const int m = std::min(kBlock, n - done);
@@ -236,14 +253,15 @@ void ContactVoice::process_stems(double* obj_out, double* floor_out, int n,
             impact_buf_[impact_pos_] = 0.0;
             impact_pos_ = (impact_pos_ + 1) % nb;
             if (motion_ == Motion::Roll && roll_) f += roll_->process(std::abs(v));
-            if (motion_ == Motion::Slide && slide_) f += slide_->process(v);
-            F[i] = f;
+            const double s = (motion_ == Motion::Slide && slide_) ? slide_->process(v) : 0.0;
+            F[i] = f + s;
+            Ff[i] = f + (slide_iso_on_ ? slide_iso_.process(s) : s);
             ++now_;
         }
         double* ob = obj_out + done;
         double* fl = floor_out + done;
         obj_snd_.process_block(F, ob, m, -1.0);
-        floor_snd_.process_block(F, fl, m, +1.0);
+        floor_snd_.process_block(Ff, fl, m, +1.0);
         if (tgt_delay_ > 0.0) {   // fractional delay, linear interpolation
             const int di = static_cast<int>(tgt_delay_);
             const double fr = tgt_delay_ - di;

@@ -347,11 +347,12 @@ Friction decelerates the box uniformly until it stops (`μ` is the coefficient o
 
 ```
 p_rms ≈ ρc · √(σ·S/2π) · v_rms / r          (from W = ρcSσ⟨v²⟩, hemispherical far field)
-compact body:  σ = (ka)⁴ / (4 + (ka)⁴),  a = √(S/π)        (oscillating rigid sphere, dipole)
-plate (floor): Maidanik corner + edge terms below f_c, (1 − f_c/f)^−½ above, capped at σ(f_c)
+compact body:  σ = (ka)⁴ / (4 + (ka)⁴),  a = √(S/π),  radiating area S_rad = 4S/3   (oscillating rigid sphere, dipole)
+plate (floor): Maidanik corner + edge terms below f_c, (1 − f_c/f)^−½ above, capped at σ(f_c);
+               small panel (½k·l_max ≤ ½): σ = (4/π⁴)(P·λ_c/S)·√(f/f_c), log-log blend up to ½k·l_max = 1
 ```
 
-**Formula provenance.** The power relation and the dipole sphere are **standard acoustics**. The plate terms are Maidanik (1962), as quoted by Oppenheimer & Dubowsky (1997) in [Proc. ACOUSTICS 2016, p41](https://www.acoustics.asn.au/conference_proceedings/AASNZ2016/papers/p41.pdf). That text was garbled in extraction, so verify the corner term's constant against Maidanik or Beranek & Vér before quoting it.
+**Formula provenance.** The power relation is **standard acoustics**. The dipole sphere is Pierce, *Acoustics* (3rd ed., 2019), Sec. 4.2, Eq. (4.2.9), p. 182: W = σρc·⅓v²·4πa², so with the body's velocity v the radiating area is (4/3)πa² = 4S/3 for S = πa² (changed 2026-11-22; before, S was used, 1.25 dB too quiet). The plate terms are Maidanik (1962), Eqs. (2.39)–(2.43); the corner term is the one corrected in Maidanik's 1975 erratum (J. Acoust. Soc. Am. 57, 1552: factor 2f/f_p), which the code already used. The small-panel form is Maidanik's Eq. (2.42) (added 2026-11-22). Maidanik gives no formula for the transition between Eqs. (2.39) and (2.42); the one-octave log-log blend is a **project choice**.
 
 **Approximations to state in the thesis:**
 - Band-averaged σ is applied per mode.

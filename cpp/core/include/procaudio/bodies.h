@@ -41,6 +41,9 @@ struct Radiator {
     // wall, 0.56 kg/m^2) turns the whole contact force into a 30-80 Hz
     // pressure pulse 20 dB above its own sound. Set by make_body().
     double forced_fmin = 0.0;
+    // kg/m^2 resting on the panel (box contents): it loads the forced
+    // radiation and raises the coincidence frequency (add_box_contents)
+    double added_areal_mass = 0.0;
 };
 
 struct Body {
@@ -65,6 +68,33 @@ struct Body {
     double box_a = 0.0, box_b = 0.0, box_c = 0.0;
 };
 
+// Highest plate mode kept (panels, boxes, floors). Small boards keep their
+// modes up to 20 kHz: the recorded ones ring up to ~15.5 kHz (1/4" steel
+// plate 10.8-15.5 kHz, glass board 12.6 kHz) and slides put much of their
+// energy up there. A large panel would have thousands of modes by then
+// (a 3 m wooden ramp ~1200): it keeps the old 10 kHz cap, so its cost per
+// voice stays where it was. Mode count below f: N = S f sqrt(rho h / D) / 2.
+constexpr double kPlateModeFMax = 20000.0, kPlateModeFMaxLarge = 10000.0;
+constexpr double kPlateModeBudget = 400.0;
+double plate_mode_fmax(double a, double b, double thickness, const Material& mat);
+
+// Solid rectangular block a x b x c (a longest, c the height it stands on:
+// a brick, a stone, a concrete block). Its modes are the bending modes of a
+// short thick bar along a, in both cross directions, with a Timoshenko shear
+// correction (Euler-Bernoulli puts a brick's ~25 % too high), plus the first
+// longitudinal modes. The contact force acts on the bottom face (across c):
+// bending across c couples fully, across b and along a weakly (modal mass x4,
+// x8). A 20 x 10 x 6 cm brick's first mode lands near 3.6 kHz, as a slid
+// brick rings (audio recordings/processed/Sliding/brick_small.wav).
+Body block_body(double a, double b, double c, const std::string& material,
+                double strike);
+
+// Loose contents resting on a box's bottom panel (the panel it slides and
+// lands on): their mass loads that panel, f -> f sqrt(M / (M + m)) and modal
+// masses x (M + m) / M (M: panel mass), and they damp it, decay += pi f loss.
+// Adds m to the body's mass.
+void add_box_contents(Body& box, double kg, double loss);
+
 // Extra loss into a contact: decay += pi f loss (bodies.with_contact_damping)
 void add_contact_damping(Body& body, double loss);
 
@@ -80,6 +110,9 @@ Body plank_body(double L, double w, double t, const std::string& material,
 // Plate-like sliders: contact mass from the panel point impedance
 // Z = 8 sqrt(D rho h) at 1 kHz (scenes/drag.contact_mass); else `fallback`.
 double plate_contact_mass(const Body& body, double fallback);
+// Point impedance of a plate body's contact face, Z = 8 sqrt(D rho_s) (N s/m;
+// rho_s includes contents resting on it). 0 for non-plate bodies (solid).
+double plate_point_impedance(const Body& body);
 
 // ---- radiating body: driven by a force (N) sample by sample, returns a
 // pressure proxy (Pa at 1 m). Modes: per-mode radiation gain folded in,

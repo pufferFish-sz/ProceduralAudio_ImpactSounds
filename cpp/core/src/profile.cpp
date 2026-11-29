@@ -51,6 +51,20 @@ const SurfaceSpec& surface_spec(const std::string& name) {
         rug.l_corr = 3e-3;
         mk("concrete-slab", 60e-6, 2.4, 250.0, 1.5, 0.3,
            "broom-finish concrete: rough, aggregate texture ~4 mm");
+        // Recorded boards (audio recordings/processed/Sliding, 2026-11):
+        // a bamboo cutting board, a glass cutting board, a 1/4" hot-rolled
+        // steel plate. Roughness values are plausibility presets; the slide
+        // level they set is checked against the recordings by slide_grid.py.
+        mk("foam-mat", 20e-6, 2.4, 1500.0, 1.5, 0.4,
+           "EVA foam floor tiles: fine pebbled top skin (~0.7 mm), soft");
+        auto& board = mk("wood-board", 4e-6, 2.6, 600.0, 3.0, 0.3,
+                         "oiled hardwood / bamboo board: fine grain, no joints, "
+                         "kept clean (a few crumbs)");
+        grit(board, 3.0);
+        mk("glass-pane", 0.02e-6, 2.8, 2000.0, 2.0, 0.0,
+           "float / tempered glass: optically smooth, no joints, clean");
+        mk("steel-plate", 3e-6, 2.6, 1500.0, 2.0, 0.1,
+           "hot-rolled plate with mill scale: fine, even roughness, no tread");
         auto& steel = mk("steel-plate-floor", 1.5e-6, 2.8, 1500.0, 4.0, 0.3,
                          "smooth steel with a raised tread pattern every 25 mm");
         feat(steel, 0.025, 5e-3, 4e-4);

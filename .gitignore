@@ -1,5 +1,15 @@
-# NOTE: renders/ figures/ recordings/ (*.wav, *.png) are INTENTIONALLY tracked --
-# they are thesis deliverables, not build junk. Do not add them here.
+# NOTE: figures/ (*.png) stay tracked: they are thesis deliverables.
+# Audio is no longer added to git (2026-11-21): *.wav below. WAVs committed
+# before that stay tracked until removed with `git rm --cached`.
+
+# Audio (recordings and renders)
+*.wav
+
+# Paper drafts (kept out of the repo)
+paper/
+
+# REAPER session used to cut and mix the recordings
+audio recordings/ProcessRecordings/
 
 # Python
 __pycache__/

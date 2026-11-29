@@ -48,6 +48,7 @@ const SurfacePreset kSurfaces[] = {
 constexpr int kNumSurfaces = sizeof(kSurfaces) / sizeof(kSurfaces[0]);
 
 constexpr double kBoxContactLoss = 0.10;   // scenes/drag.CONTACT_LOSS
+constexpr double kBlockRestLoss = 0.002;   // solid block on its face (body_desc.cpp)
 constexpr std::size_t kTile = std::size_t(1) << 17;
 
 int clamp_obj(int i) { return i < 0 ? 0 : (i >= kNumObjects ? kNumObjects - 1 : i); }
@@ -84,6 +85,25 @@ SlideParams slide_params(const Body& body, const Body& flr) {
     p.sigma_hi = 200e-6;
     p.oversample = 4;
     p.tile_points = kTile;
+    // micro-roughness band (sliding.cpp setup_hf); set_roughness() at the call site
+    p.hf_gain = 1.0;
+    p.hf_sigma = 1e-6;
+    p.set_contact(body.mat, flr.mat);
+    p.slip_gain = 1.0;   // N at 0.1 m/s for stick 1 (fit, slide_grid.py)
+    // the micro band and the whole-body term raised the demo's slides by
+    // 17.9 dB (median of its preset sliders on concrete and varnished wood,
+    // 2026-11-21); this keeps the absolute level the FMOD mix was set against
+    // (Slide Level then +50 dB, since lowered to +20 in the deck preset and
+    // the demo events). Relative levels (the slide_grid scores) do not
+    // depend on it.
+    p.out_gain = 0.127;
+    p.set_slip(body.mat, flr.mat);
+    p.set_body(body.mass, body.mat, flr.mat);
+    p.slider_Z = plate_point_impedance(body);
+    p.body_follow = 0.1;   // fit: a slid brick on concrete gets 46 % of its energy below 300 Hz (recordings 27 / 69 %)
+    p.hf_gamma = 3.3;   // fit: recorded speed law 6.9 dB/doubling -> (g - 1) / 2 ~ 1.15
+
+
     return p;
 }
 
@@ -154,6 +174,7 @@ static void build_assets(int obj, int surf, double fs, std::unique_ptr<ContactVo
                           [&] { return RollExciter::build_tables(rp, spec, rim_of(kObjects[obj])); });
     }
     SlideParams sp = slide_params(body, flr);
+    sp.set_roughness(spec);
     auto st = get_or_build(c.slide, key("slide", 0, surf),
                            [&] { return SlideExciter::build_tables(sp, spec); });
     double mu = get_or_build(c.mu, key("mu", obj, surf, fs), [&] {
@@ -252,9 +273,9 @@ RimSpec rim_for(const std::string& m, double r) {
 
 std::string desc_key(const BodyDesc& d) {
     char buf[160];
-    std::snprintf(buf, sizeof(buf), "%d|%s|%.6g|%.6g|%d|%.4g|%d", static_cast<int>(d.shape),
+    std::snprintf(buf, sizeof(buf), "%d|%s|%.6g|%.6g|%d|%.4g|%d|%.4g", static_cast<int>(d.shape),
                   d.material.c_str(), d.size, d.thickness, static_cast<int>(d.mount), d.hit,
-                  static_cast<int>(d.finish));
+                  static_cast<int>(d.finish), d.contents);
     return buf;
 }
 
@@ -362,7 +383,7 @@ DescBuild desc_bodies(const BodyDesc& od, const BodyDesc& td) {
     DescBuild b{make_body(od), make_body(td), 0.0};
     // a box meeting a floor lands on its bottom face (catalog boxes do the same)
     if (od.shape == Shape::Box && b.t.fixed && od.mount != Mount::Resting)
-        add_contact_damping(b.o, kBoxContactLoss);
+        is_solid_block(od) ? add_contact_damping(b.o, kBlockRestLoss) : add_box_contact(b.o);
     b.e = pair_restitution(b.o.mat, b.t.mat);
     return b;
 }
@@ -385,10 +406,21 @@ void build_desc(const BodyDesc& od, const BodyDesc& td, double fs, bool motion,
     SlideParams sp = slide_params(b.o, b.t);
     std::vector<SplinePtr> st;
     const bool slides = motion && needs_slide(od);
-    if (slides)
-        st = get_or_build(c.slide, slide_key(od, td), [&] {
-            return SlideExciter::build_tables(sp, slide_surface(od, b.o, td, sp.n_tracks));
-        });
+    if (slides) {
+        const SurfaceSpec ss = slide_surface(od, b.o, td, sp.n_tracks);
+        sp.set_roughness(ss);
+        // A rounded slider touches through one Hertz patch, radius
+        // a = (3 N R / 4 E*)^(1/3) (~0.1-0.3 mm), which averages out the
+        // micro-roughness shorter than itself: the micro band's upper cutoff
+        // moves down to v / (2 pi a). A flat face rides on many tiny contacts.
+        if (b.o.contact_radius > 0.0) {
+            const double Es = effective_modulus(b.o.mat, b.t.mat);
+            const double a = std::cbrt(3.0 * sp.N0 * b.o.contact_radius / (4.0 * Es));
+            sp.hf_sigma = std::max(sp.hf_sigma, a);
+        }
+        st = get_or_build(c.slide, slide_key(od, td),
+                          [&] { return SlideExciter::build_tables(sp, ss); });
+    }
     double mu = get_or_build(c.mu, pair_key(od, td, fs),
                              [&] { return pair_mu(b.o, b.t, b.e, fs); });
     if (!voice_out) return;

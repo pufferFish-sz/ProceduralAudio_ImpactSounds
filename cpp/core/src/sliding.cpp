@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <map>
 #include <mutex>
 
@@ -85,6 +86,173 @@ void SlideExciter::prepare_shared(double fs, const SlideParams& p,
         tracks_[j].k_asp = k_asp;
         tracks_[j].on_len = n_on_;
     }
+    // the tables' contact sizes, as build_tables lays them out
+    const int n = static_cast<int>(tables.size());
+    std::vector<double> sig(static_cast<std::size_t>(n));
+    for (int j = 0; j < n; ++j)
+        sig[static_cast<std::size_t>(j)] =
+            (n == 1) ? p.sigma_lo
+                     : p.sigma_lo * std::pow(p.sigma_hi / p.sigma_lo, static_cast<double>(j) / (n - 1));
+    setup_hf(sig);
+}
+
+void SlideParams::set_contact(const Material& a, const Material& b) {
+    // 20 kHz for a contact as stiff as E* = 1 GPa (hard pairs: above the
+    // band), scaling as sqrt(E*): foam ~2.3 kHz, carpet ~0.4 kHz. A fit.
+    contact_fc = 20000.0 * std::sqrt(effective_modulus(a, b) / 1e9);
+}
+
+void SlideParams::set_body(double mass, const Material& a, const Material& b) {
+    // Contact stiffness of a flat face resting on a few asperity clusters,
+    // k = 2 E* r with r = 5 mm (a preset): a 3 kg brick on concrete ~1 kHz, a
+    // 1 kg wooden box ~0.5 kHz, anything on carpet a few tens of Hz.
+    body_mass = mass;
+    const double k = 2.0 * effective_modulus(a, b) * 5e-3;
+    body_fc = mass > 0.0 ? std::sqrt(k / mass) / (2.0 * kPi) : 0.0;
+}
+
+void SlideParams::set_slip(const Material& a, const Material& b) {
+    // the mean scored better than min(a, b) on the recorded set (slide_grid.py,
+    // 2026-11-21): object loudness 12.3 vs 11.5 dB rms, boards 16.9 vs 17.2,
+    // band shape 9.5 vs 10.6 dB
+    stick = 0.5 * (a.stick + b.stick);
+    // the finer-grained face sets the rhythm: rubber on glass hisses (rubber's
+    // dense slips), glass on glass chatters (recorded kurtosis 4 vs 50)
+    const Material& s = a.slip_len <= b.slip_len ? a : b;
+    slip_len = s.slip_len;
+    slip_tau = s.slip_tau;
+}
+
+void SlideExciter::setup_hf(const std::vector<double>& sigmas) {
+    slip_on_ = p_.slip_gain > 0.0 && p_.stick > 0.0 && p_.slip_len > 0.0;
+    slip_state_ = 0.0;
+    slip_decay_ = std::exp(-1.0 / (std::max(p_.slip_tau, 1e-7) * fs_));
+    slip_rng_ = Rng(p_.seed + 9001);
+    hf_ct_on_ = p_.contact_fc > 0.0 && p_.contact_fc < 0.45 * fs_;
+    if (hf_ct_on_) {
+        hf_ct_.lowpass(p_.contact_fc, fs_);
+        tr_ct_.lowpass(p_.contact_fc, fs_);
+    }
+    hf_on_ = p_.hf_gain > 0.0 && p_.rough_h_rms > 0.0 && !sigmas.empty();
+    hf_v_ = -1.0;
+    hf_std_ = 0.0;
+    hf_count_ = 0;
+    n_tilt_ = 0;
+    const double gm = p_.rough_gamma;
+    hf_gamma_ = p_.hf_gamma > 0.0 ? p_.hf_gamma : gm;
+    if (!hf_on_) return;
+    hf_rng_ = Rng(p_.seed + 7001);
+    // tables' roughness PSD (one-sided, per 1/m): the fractal part of
+    // surface_tile, unit rms over k = 10 .. 1 / (2 kDX), times h_rms^2 (1 - share)
+    const double k_lo = 10.0, k_nyq = 0.5 / kDX;
+    const double band = (std::pow(k_lo, 1.0 - gm) - std::pow(k_nyq, 1.0 - gm)) / (gm - 1.0);
+    auto S_tab = [&](double k) {
+        return p_.rough_h_rms * p_.rough_h_rms * (1.0 - p_.rough_share) * std::pow(k, -gm) / band;
+    };
+    // crossover: where the tracks' mean contact-average power gain
+    // exp(-(2 pi k sigma)^2) has fallen to 1/2 (bisection in log k)
+    auto avg_gain = [&](double k) {
+        double g = 0.0;
+        for (double sg : sigmas) g += std::exp(-std::pow(2.0 * kPi * k * sg, 2.0));
+        return g / static_cast<double>(sigmas.size());
+    };
+    double lo = std::log(1.0), hi = std::log(1e8);
+    for (int it = 0; it < 80; ++it) {
+        const double mid = 0.5 * (lo + hi);
+        (avg_gain(std::exp(mid)) > 0.5 ? lo : hi) = mid;
+    }
+    hf_kx_ = std::min(std::exp(0.5 * (lo + hi)), 0.5 * k_nyq);   // the grid also limits the tables
+    // thin-walled slider: one-pole low-pass at Z / (2 pi m_eff), m_eff below
+    hf_z_a_ = 0.0;
+    hf_z_y_ = 0.0;
+    // noise std at the output rate, from the force PSD at f_ref:
+    //   S_F(f_ref) = m^2 (2 pi f_ref)^4 S_tab(k_x) (f_ref / k_x)^-g v^(g - 1)
+    //   std = sqrt(S_F fs / 2) = hf_c_ v^((g - 1) / 2)
+    // m: the tracks are independent, so their force powers add: m_p / sqrt(n)
+    const double f_ref = 1000.0;
+    const double m_eff = p_.m_p / std::sqrt(static_cast<double>(sigmas.size()));
+    const double w4 = std::pow(2.0 * kPi * f_ref, 4.0);
+    const double S0 = m_eff * m_eff * w4 * S_tab(hf_kx_) * std::pow(f_ref / hf_kx_, -hf_gamma_);
+    hf_c_ = p_.hf_gain * std::sqrt(S0 * fs_ / 2.0);
+    if (p_.slider_Z > 0.0 && m_eff > 0.0) {
+        const double fz = p_.slider_Z / (2.0 * kPi * m_eff);
+        if (fz < 0.45 * fs_) hf_z_a_ = 1.0 - std::exp(-2.0 * kPi * fz / fs_);
+    }
+    // tilt: |H(f)| ~ (f / f_ref)^((4 - g) / 2) from first-order sections,
+    // poles every 2 octaves from 20 Hz, zeros at pole * 4^-alpha (bilinear,
+    // prewarped), normalized to 1 at f_ref
+    const double alpha = 0.5 * (4.0 - hf_gamma_);
+    const double R = 4.0, K = 2.0 * fs_;
+    auto warp = [&](double f) { return K * std::tan(kPi * std::min(f, 0.45 * fs_) / fs_); };
+    for (double fp = 20.0; fp < 0.45 * fs_ && n_tilt_ < kMaxShelves; fp *= R) {
+        const double wp = warp(fp), wz = warp(fp * std::pow(R, -alpha));
+        Shelf& sh = tilt_[n_tilt_++];
+        sh = Shelf{};
+        sh.b0 = (K + wz) / (K + wp);
+        sh.b1 = (wz - K) / (K + wp);
+        sh.a1 = (wp - K) / (K + wp);
+    }
+    const std::complex<double> z1 = std::polar(1.0, -2.0 * kPi * f_ref / fs_);
+    double mag = 1.0;
+    for (int i = 0; i < n_tilt_; ++i)
+        mag *= std::abs((tilt_[i].b0 + tilt_[i].b1 * z1) / (1.0 + tilt_[i].a1 * z1));
+    if (n_tilt_ > 0) {
+        tilt_[0].b0 /= mag;
+        tilt_[0].b1 /= mag;
+    }
+    hf_hp_.highpass(1.0, fs_);
+    hf_lp1_.lowpass(0.45 * fs_, fs_);
+    hf_lp2_.lowpass(0.45 * fs_, fs_);
+}
+
+double SlideExciter::process_hf(double speed) {
+    if (!hf_on_) return 0.0;
+    const double v = std::abs(speed);
+    if (hf_count_-- <= 0) {
+        hf_count_ = 15;   // corners and level follow the speed every 16 samples
+        if (v < 1e-4) {
+            hf_std_ = 0.0;
+        } else if (hf_v_ < 0.0 || std::abs(v - hf_v_) > 0.005 * hf_v_) {
+            hf_v_ = v;
+            const double fmax = 0.45 * fs_;
+            hf_hp_.set_highpass(std::clamp(v * hf_kx_, 1.0, fmax), fs_);
+            const double fc = std::min(1.15 * v / (2.0 * kPi * p_.hf_sigma), fmax);
+            hf_lp1_.set_lowpass(fc, fs_);
+            hf_lp2_.set_lowpass(fc, fs_);
+            hf_std_ = hf_c_ * std::pow(v, 0.5 * (hf_gamma_ - 1.0));
+        }
+    }
+    double x = hf_std_ * hf_rng_.normal();
+    for (int i = 0; i < n_tilt_; ++i) x = tilt_[i].process(x);
+    double y = hf_lp2_.process(hf_lp1_.process(hf_hp_.process(x)));
+    if (hf_ct_on_) y = hf_ct_.process(y);
+    if (hf_z_a_ > 0.0) {   // unity gain at DC, -6 dB/oct above f_z
+        hf_z_y_ += hf_z_a_ * (y - hf_z_y_);
+        y = hf_z_y_;
+    }
+    return y;
+}
+
+double SlideExciter::process_slip(double speed) {
+    if (!slip_on_) return 0.0;
+    const double v = std::abs(speed);
+    double x = 0.0;
+    if (v > 1e-4) {
+        // events this sample: Poisson(v / (slip_len fs)), by inversion
+        const double mean = v / (p_.slip_len * fs_);
+        const double A = p_.slip_gain * p_.stick * std::pow(v / 0.1, 0.5 * (hf_gamma_ - 2.0));
+        int k = 0;
+        if (mean > 30.0) {
+            k = std::max(0, static_cast<int>(std::lround(mean + std::sqrt(mean) * slip_rng_.normal())));
+        } else {
+            double u = slip_rng_.uniform(), pk = std::exp(-mean), cdf = pk;
+            while (u > cdf && k < 200) { ++k; pk *= mean / k; cdf += pk; }
+        }
+        for (int i = 0; i < k; ++i)
+            x += (slip_rng_.uniform() < 0.5 ? -A : A) * slip_rng_.exponential(1.0);
+    }
+    slip_state_ = slip_state_ * slip_decay_ + x;
+    return slip_state_;
 }
 
 void SlideExciter::setup_common(double fs, const SlideParams& p) {
@@ -119,6 +287,12 @@ void SlideExciter::setup_common(double fs, const SlideParams& p) {
     started_ = false;
     v_prev_ = v_last_ = last_out_ = 0.0;
     moving_steps_ = flight_steps_ = landings_ = 0;
+    body_on_ = p.body_mass > 0.0 && p.body_fc > 0.0;
+    if (body_on_) {
+        const double fc = std::min(p.body_fc, 0.45 * fs_s_);
+        body_lp1_.lowpass(fc, fs_s_);
+        body_lp2_.lowpass(fc, fs_s_);
+    }
 }
 
 double SlideExciter::process(double velocity) {
@@ -135,12 +309,13 @@ double SlideExciter::process(double velocity) {
         double Nj = N * inv_n, mpj = p_.m_p * inv_n, a_dn = Nj / mpj;
         bool moving = std::abs(v) > 1e-4;
         if (moving) ++moving_steps_;
-        double total = 0.0;
+        double total = 0.0, ztt_sum = 0.0;
         for (Track& t : tracks_) {
             t.x += v * dt;
             double z1, z2;
             double z = t.tab->eval(t.x, &z1, &z2);
             double zt = z1 * v, ztt = z2 * v * v + z1 * a;
+            ztt_sum += ztt;
             if (!started_) { t.y = z; t.yt = zt; t.contact = true; }
             double f = 0.0;
             if (!moving) {
@@ -195,6 +370,13 @@ double SlideExciter::process(double velocity) {
                 t.on_len = 0;                    // force builds up again
             }
         }
+        if (body_on_) {
+            // the whole body follows the AVERAGE surface under its face, below body_fc
+            double zb = body_lp2_.process(body_lp1_.process(moving ? ztt_sum * inv_n : 0.0));
+            const double g = 9.81, up = kUpRatio * g;
+            zb = zb >= 0.0 ? up * tanh_fast(zb / up) : g * tanh_fast(zb / g);
+            total += p_.body_mass * p_.body_follow * zb;
+        }
         started_ = true;
         total += pending_[pend_pos_] + run_pulse_bins();
         pending_[pend_pos_] = 0.0;
@@ -203,7 +385,8 @@ double SlideExciter::process(double velocity) {
         if (dec_.push(total - N, out)) last_out_ = out;   // DC + slow wobble are silent
     }
     v_prev_ = velocity;
-    return last_out_;
+    const double tracks = hf_ct_on_ ? tr_ct_.process(last_out_) : last_out_;
+    return p_.out_gain * (tracks + process_hf(velocity) + process_slip(velocity));
 }
 
 bool SlideExciter::add_long_pulse(double area, int L) {

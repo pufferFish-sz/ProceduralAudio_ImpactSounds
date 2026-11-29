@@ -16,8 +16,10 @@
 //   Target Mount      Free | Held | Resting | Built-in           -> Tgt Mount
 //   Target Size       m (0.005..20)                              -> Tgt Size
 //   Target Thickness  m (0 = auto, ..0.3)                        -> Tgt Thickness
-// Level follows Motion with the plug-in's presets: Impact 0 dB, Roll +35,
-// Slide +50 (rolling and sliding are physically much quieter).
+// Level follows Motion: Impact 0 dB, Roll +35, Slide +20. Rolling and sliding
+// are physically much quieter than impacts (a slide's rms sits 44-56 dB under
+// a drop's peak at 1 m); Slide was +50, which put slides on concrete as loud as
+// the drops (2026-11-21). +20 leaves them 25-35 dB under, as heard in a room.
 // Timeline: the instrument fills 0..0.1 s (Async + Cut, 2.5 s AHDSR release),
 // with a sustain point at 0.05 s that holds only while Motion is Roll / Slide:
 // an impact plays and rings out on its own; a roll / slide plays until the game
@@ -107,7 +109,7 @@ var AUTOMATION = [
     ["Tgt Size", "Target Size", dialPoints(SIZE_VALS)],
     ["Tgt Thickness", "Target Thickness", dialPoints(THICK_VALS)],
     ["Speed", "Speed", dialPoints(SPEED_VALS)],
-    ["Level", "Motion", labelPoints(3, function (i) { return [0, 35, 50][i]; })],
+    ["Level", "Motion", labelPoints(3, function (i) { return [0, 35, 20][i]; })],
 ];
 
 var LOG = [];
