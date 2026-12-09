@@ -5,7 +5,8 @@ namespace ProcAudio
 {
     /// <summary>
     /// WASD + mouse look first-person controller (CharacterController). Walking into
-    /// a rigidbody pushes it, so boxes can be shoved across the floor.
+    /// a rigidbody pushes it, so boxes can be shoved across the floor. Q / E lower and
+    /// raise the view (eye height 0.3-2.4 m) without moving the body.
     /// Mouse look only runs while the cursor is locked (see DemoHUD).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -18,6 +19,14 @@ namespace ProcAudio
         public float gravity = 15f;
         [Tooltip("degrees per mouse count")]
         public float lookSensitivity = 0.12f;
+
+        [Header("Eye height (Q down, E up)")]
+        [Tooltip("Lowest and highest eye height above the feet (m). Lower the view to the " +
+                 "table to press and slide objects on it more easily.")]
+        public float minEyeHeight = 0.3f;
+        public float maxEyeHeight = 2.4f;
+        [Tooltip("How fast Q / E move the view (m/s; Shift doubles it)")]
+        public float eyeSpeed = 1f;
 
         [Header("Pushing")]
         [Tooltip("How hard walking into a rigidbody pushes it")]
@@ -62,6 +71,19 @@ namespace ProcAudio
             }
             input = Vector2.ClampMagnitude(input, 1f);
             float speed = sprint ? sprintSpeed : walkSpeed;
+
+            // Q / E: lower / raise the view; the body stays on the floor
+            if (kb != null && cameraPivot != null)
+            {
+                float up = (kb.eKey.isPressed ? 1f : 0f) - (kb.qKey.isPressed ? 1f : 0f);
+                if (up != 0f)
+                {
+                    var lp = cameraPivot.localPosition;
+                    lp.y = Mathf.Clamp(lp.y + up * eyeSpeed * (sprint ? 2f : 1f) * Time.deltaTime,
+                                       minEyeHeight, maxEyeHeight);
+                    cameraPivot.localPosition = lp;
+                }
+            }
             moveVel = (transform.right * input.x + transform.forward * input.y) * speed;
 
             if (cc.isGrounded)

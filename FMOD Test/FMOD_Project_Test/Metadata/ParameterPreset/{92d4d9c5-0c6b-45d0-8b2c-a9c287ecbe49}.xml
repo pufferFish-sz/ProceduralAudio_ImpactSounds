@@ -15,9 +15,6 @@
 		<property name="parameterType">
 			<value>2</value>
 		</property>
-		<property name="maximum">
-			<value>2</value>
-		</property>
 		<property name="enumerationLabels">
 			<value>Free</value>
 			<value>Held</value>

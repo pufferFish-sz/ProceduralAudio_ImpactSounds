@@ -1,0 +1,18 @@
+surface,slug,h_tuned,h_measured,ra_tuned,ra_measured,ra_published,source,slide_level_change_db,landings_tuned,landings_measured
+sanded wood floor,wood-floor,6.0,31.3,0.6168561295476847,3.2179328091404216,2.2-4.7 (oiled floors); 1.0-5.3 (sanded P120-P180),"mikleci2021wood, laskowska2025sanded",30.25,20.0,1712.0
+varnished wood floor,varnished-wood-floor,1.5,7.279999999999999,0.07213236684354501,0.35008242041400517,0.3-0.4 (polyurethane floors); 0.5-7 (varnished veneer),"mikleci2021wood, bekhta2022varnished",22.5,0.0,9.0
+glazed tiles,tile-floor,0.5,9.59,0.09907899979703311,1.9003352161070954,0.21-7.8; mean 1.9 of 23 porcelain floors,"sudol2021tiles, randolph2024tiles",23.199999999999996,1.0,1639.0
+steel deck,steel-plate-floor,1.5,4.49,0.41827873718356445,1.2520476866361363,"0.88-1.78 (hot-rolled, pickled)",chang2013pickled,22.499999999999996,86.0,1003.0
+wood / bamboo board (recorded),wood-board,4.0,40.1,0.321026388013259,3.2182895398329214,2.2-4.7 (oiled wood),mikleci2021wood,,,
+steel plate (recorded),steel-plate,3.0,7.51,0.5002644824168294,1.252328754316796,0.88-1.78,chang2013pickled,,,
+glass (recorded),glass-pane,0.02,0.02,0.00019806357882653754,0.00019806357882653754,0.0003-0.002,fernandezposada2019glass,,,
+rough concrete,concrete-slab,60.0,60.0,1.9438479136272278,1.9438479136272278,none (spectrum: H = 0.9),persson2025rubber,17.900000000000006,,
+
+measure,tuned,measured
+"band shape error, dB rms (250 Hz-16 kHz re 1 kHz)",11.45,12.16
+"LTAS distance >300 Hz, dB",9.07,9.07
+"centroid error, octaves |model/rec|",0.7,0.76
+"speed law error, dB/doubling (median |m-r|)",2.25,2.54
+"kurtosis >1k model (median)",5.46,5.12
+"object loudness error re wood block, dB rms",11.16,9.61
+"board loudness error re polished floor, dB rms",14.68,13.8

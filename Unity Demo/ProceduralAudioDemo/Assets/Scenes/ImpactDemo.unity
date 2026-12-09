@@ -183,6 +183,7 @@ MonoBehaviour:
       Data3: 676374700
       Data4: 1239506410
     Path: event:/Objects/Wooden Box
+  maxBallSpin: 1000
 --- !u!54 &63024069
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -422,6 +423,7 @@ MonoBehaviour:
       Data3: -1393342034
       Data4: -1092028246
     Path: event:/Objects/Wooden Ball
+  maxBallSpin: 1000
 --- !u!54 &144126732
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -943,17 +945,42 @@ MonoBehaviour:
   minImpactSpeed: 0.06
   impactCooldown: 0.04
   maxImpactsPerStep: 6
+  maxImpactSpeed: 20
+  fragileMaxImpactSpeed: 10
   chatterImpactSpeed: 0.35
+  touchingImpactInterval: 0.25
+  wedgeDepth: 0.01
+  jamImpacts: 4
+  jamWindow: 1
   minMotionSpeed: 0.02
   contactGrace: 0.08
   maxSustained: 16
   restingTargetSpeed: 0.3
   minInstanceAge: 0.3
   restartInterval: 0.25
+  releaseTime: 0.4
+  minLoadFraction: 0.3
+  minSlideContactTime: 0.05
+  liftSpeed: 0.05
+  loadSmoothing: 0.03
+  volumeFollowsLoad: 1
+  freeSlideMinTime: 0.2
+  freeRollMinTime: 0.1
+  reportSilentAfter: 0.6
+  settleAfterImpact: 0.25
+  settleAfterSmallImpact: 0.05
+  smallImpactSpeed: 1
+  bigImpactSpeed: 2.5
+  maxBounceSpeed: 0.15
+  loadSpike: 3
+  maxTumbleRate: 4
+  attackTime: 0.15
   warmUp: 1
   warmUpPerFrame: 3
   warmUpConcurrent: 6
   warmUpHold: 1.5
+  surfaceData: 0
+  recordKey: 1
   fixedTimestep: 0.01
   bounceThreshold: 0.4
 --- !u!4 &283094685
@@ -1202,6 +1229,9 @@ MonoBehaviour:
   jumpSpeed: 4.5
   gravity: 15
   lookSensitivity: 0.12
+  minEyeHeight: 0.3
+  maxEyeHeight: 2.4
+  eyeSpeed: 1
   pushStrength: 2.5
   maxPushMass: 40
 --- !u!1 &356159839
@@ -1336,7 +1366,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &358110414
 Transform:
   m_ObjectHideFlags: 0
@@ -1380,6 +1410,7 @@ MonoBehaviour:
       Data3: -866517351
       Data4: 1522148237
     Path: event:/Objects/Plastic Crate
+  maxBallSpin: 1000
 --- !u!54 &358110416
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1668,6 +1699,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  maxBallSpin: 1000
 --- !u!23 &395166086
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1951,6 +1983,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  maxBallSpin: 1000
 --- !u!1 &469153949
 GameObject:
   m_ObjectHideFlags: 0
@@ -2196,6 +2229,7 @@ MonoBehaviour:
       Data3: 98849942
       Data4: -1064423696
     Path: event:/Objects/Cardboard Box L
+  maxBallSpin: 1000
 --- !u!54 &531188539
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2623,11 +2657,17 @@ MonoBehaviour:
   maxCarryMass: 25
   throwSpeed: 9
   pressDepth: 0.015
+  pickUpLift: 0.25
   follow: 0.5
   maxSpeed: 10
+  jamDistance: 0.3
+  jamTime: 0.5
   mask:
     serializedVersion: 2
     m_Bits: 4294967295
+  ballPressLoad: 1
+  ballNoBounce: 1
+  keepOrientation: 1
 --- !u!20 &568624271
 Camera:
   m_ObjectHideFlags: 0
@@ -2742,22 +2782,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProcAudio.SurfaceSelector
   options:
-  - name: Concrete slab
+  - name: Polished concrete
     description:
       shape: 4
       material: 7
       size: 4
-      thickness: 0
+      thickness: 0.3
       mount: 3
       hit: 0.3
-      finish: 0
+      finish: 1
     look:
       pattern: 4
       color: {r: 0.62, g: 0.62, b: 0.6, a: 1}
-      smoothness: 0.15
+      smoothness: 0.6
       metallic: 0
       metersPerTile: 3
-    friction: 0.65
+    friction: 0.5
     bounciness: 0.15
   - name: Wood floor
     description:
@@ -2949,15 +2989,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acfc67443f6f71e49a22bef2b3c8b115, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProcAudio.SoundBody
-  displayName: Concrete slab
+  displayName: Polished concrete
   description:
     shape: 4
     material: 7
     size: 4
-    thickness: 0
+    thickness: 0.3
     mount: 3
     hit: 0.3
-    finish: 0
+    finish: 1
   soundEvent:
     Guid:
       Data1: 0
@@ -2965,6 +3005,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  maxBallSpin: 1000
 --- !u!33 &593237787
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -3200,6 +3241,7 @@ MonoBehaviour:
       Data3: -1532405114
       Data4: -1643998681
     Path: event:/Objects/Rubber Ball
+  maxBallSpin: 1000
 --- !u!54 &721139920
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4350,7 +4392,7 @@ MonoBehaviour:
     shape: 4
     material: 7
     size: 4
-    thickness: 0
+    thickness: 0.3
     mount: 3
     hit: 0.3
     finish: 0
@@ -4361,6 +4403,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  maxBallSpin: 1000
 --- !u!114 &1044635213
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5191,6 +5234,7 @@ MonoBehaviour:
       Data3: 1934172080
       Data4: 1220035359
     Path: event:/Objects/Wooden Stick
+  maxBallSpin: 1000
 --- !u!54 &1090334168
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -5581,6 +5625,7 @@ MonoBehaviour:
       Data3: 1682265512
       Data4: -890168131
     Path: event:/Objects/Cardboard Box S
+  maxBallSpin: 1000
 --- !u!54 &1163779153
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -6010,6 +6055,7 @@ MonoBehaviour:
       Data3: -846958927
       Data4: 1379019059
     Path: event:/Objects/Plastic Ball
+  maxBallSpin: 1000
 --- !u!54 &1447455919
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -6198,6 +6244,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  maxBallSpin: 1000
 --- !u!23 &1450971775
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6714,6 +6761,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  maxBallSpin: 1000
 --- !u!1 &1691701189
 GameObject:
   m_ObjectHideFlags: 0
@@ -6886,6 +6934,7 @@ MonoBehaviour:
       Data3: 1396672441
       Data4: 718405331
     Path: event:/Objects/Tin Box
+  maxBallSpin: 1000
 --- !u!54 &1711772701
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -7572,6 +7621,7 @@ MonoBehaviour:
       Data3: -1385811047
       Data4: 724229142
     Path: event:/Objects/Steel Ball
+  maxBallSpin: 1000
 --- !u!54 &1900864663
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -8175,6 +8225,7 @@ MonoBehaviour:
       Data3: 814971581
       Data4: -665410543
     Path: event:/Objects/Cardboard Box M
+  maxBallSpin: 1000
 --- !u!54 &2106422277
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -8344,6 +8395,7 @@ MonoBehaviour:
       Data3: 1227298469
       Data4: 1418688796
     Path: event:/Objects/Stone Ball
+  maxBallSpin: 1000
 --- !u!54 &2110940553
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -8513,6 +8565,7 @@ MonoBehaviour:
       Data3: 2112461187
       Data4: -377928530
     Path: event:/Objects/Glass Ball
+  maxBallSpin: 1000
 --- !u!54 &2136858377
 Rigidbody:
   m_ObjectHideFlags: 0

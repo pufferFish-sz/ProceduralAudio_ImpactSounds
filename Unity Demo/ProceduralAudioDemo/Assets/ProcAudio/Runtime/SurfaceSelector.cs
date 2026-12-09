@@ -83,8 +83,12 @@ namespace ProcAudio
             const PaMount B = PaMount.BuiltIn;
             return new List<SurfaceOption>
             {
-                O("Concrete slab", BodyDescription.Make(PaShape.Ground, PaMaterial.Concrete, 4f, B),
-                  SurfacePattern.Concrete, new Color(0.62f, 0.62f, 0.60f), 0.15f, 3f, 0.65f, 0.15f),
+                // 30 cm (the Target Thickness maximum), not the 15 cm default: a thinner
+                // slab's 31 Hz mode rang for ~1.4 s and the floor sounded hollow.
+                // Polished, as an indoor floor: on the rough (broom-finish) preset a
+                // rolling ball hopped most of the time and crackled louder than the ramp.
+                O("Polished concrete", BodyDescription.Make(PaShape.Ground, PaMaterial.Concrete, 4f, B, PaFinish.Polished, 0.3f),
+                  SurfacePattern.Concrete, new Color(0.62f, 0.62f, 0.60f), 0.6f, 3f, 0.5f, 0.15f),
                 O("Wood floor", BodyDescription.Make(PaShape.Panel, PaMaterial.Wood, 2.4f, B),
                   SurfacePattern.Planks, new Color(0.66f, 0.47f, 0.30f), 0.25f, 1.6f, 0.45f, 0.2f),
                 O("Varnished wood", BodyDescription.Make(PaShape.Panel, PaMaterial.Wood, 2.4f, B, PaFinish.Polished),

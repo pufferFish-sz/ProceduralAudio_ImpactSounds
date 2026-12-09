@@ -1,0 +1,31 @@
+object,floor,set,landings_per_s,lift_off_pct,kurtosis,level_db
+Tin Box,wood floor,0,2,0.0,2.8,-44.9
+Tin Box,wood floor,1,10,0.2,2.9,-15.8
+Wooden Box,wood floor,0,20,0.4,3.1,-45.8
+Wooden Box,wood floor,1,1712,40.1,3.1,-14.2
+Cardboard Box M,wood floor,0,0,0.0,2.7,-36.5
+Cardboard Box M,wood floor,1,0,0.0,2.8,-8.9
+Tin Box,varnished wood,0,0,0.0,3.1,-56.6
+Tin Box,varnished wood,1,0,0.0,2.9,-30.7
+Wooden Box,varnished wood,0,0,0.0,3.1,-50.5
+Wooden Box,varnished wood,1,9,0.1,3.0,-28.4
+Cardboard Box M,varnished wood,0,0,0.0,3.5,-43.5
+Cardboard Box M,varnished wood,1,0,0.0,2.9,-21.5
+Tin Box,tiles,0,2,0.0,5.8,-54.6
+Tin Box,tiles,1,36,0.1,2.8,-19.1
+Wooden Box,tiles,0,1,0.1,3.1,-54.9
+Wooden Box,tiles,1,1639,18.3,3.2,-23.8
+Cardboard Box M,tiles,0,0,0.0,4.6,-40.7
+Cardboard Box M,tiles,1,0,0.0,2.8,-15.9
+Tin Box,steel deck,0,0,0.0,2.7,-45.0
+Tin Box,steel deck,1,1,0.0,2.7,-20.4
+Wooden Box,steel deck,0,86,0.4,3.1,-47.8
+Wooden Box,steel deck,1,1003,7.6,3.1,-24.5
+Cardboard Box M,steel deck,0,0,0.0,3.2,-36.7
+Cardboard Box M,steel deck,1,0,0.0,2.8,-15.5
+Tin Box,table,0,0,0.0,3.2,-56.5
+Tin Box,table,1,0,0.0,2.9,-30.4
+Wooden Box,table,0,0,0.0,3.2,-49.9
+Wooden Box,table,1,9,0.1,3.0,-27.5
+Cardboard Box M,table,0,0,0.0,3.5,-43.6
+Cardboard Box M,table,1,0,0.0,3.0,-21.7

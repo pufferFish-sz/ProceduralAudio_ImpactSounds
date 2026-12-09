@@ -4,7 +4,11 @@
 // proto/analysis/slide_grid.py, which writes the case list and scores the
 // renders against the recordings.
 //
-//   procaudio_slide_grid <cases.txt> <out_dir>
+//   procaudio_slide_grid <cases.txt> <out_dir> [surface_set]
+//
+// surface_set: the boards' roughness, 0 Tuned presets (default), 1 Measured
+// (BodyDesc::surface_set; 2 is 1 at a fixed lower gain, which levels-relative
+// scores cannot see).
 //
 // cases.txt: one line per recording, "surface speed object duration_s distance_m".
 // The push is a Tukey (30 %) speed profile whose mean speed is distance / duration.
@@ -15,6 +19,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstdio>
 #include <fstream>
 #include <map>
@@ -43,13 +48,14 @@ void write_wav(const std::string& path, const std::vector<float>& x, int fs) {
 
 constexpr double kIn = 0.0254;
 
-BodyDesc board(const char* mat, double span, double thick, Finish fin = Finish::Bare) {
+BodyDesc board(const char* mat, double span, double thick, Finish fin = Finish::Bare,
+               Mount mount = Mount::Resting) {   // boards lie on a table / the floor
     BodyDesc d;
     d.shape = Shape::Panel;
     d.material = mat;
     d.size = span;
     d.thickness = thick;
-    d.mount = Mount::BuiltIn;
+    d.mount = mount;
     d.finish = fin;
     return d;
 }
@@ -82,8 +88,8 @@ BodyDesc held_ball(const char* mat, double dia) {
 const std::map<std::string, BodyDesc>& surfaces() {
     static const std::map<std::string, BodyDesc> s = {
         {"BambooCutboard", board("wood", 17.6 * kIn, 0.017)},
-        {"Foam_Ground", board("wood", 2.4, 0.0, Finish::Foam)},       // EVA foam tiles on the floor
-        {"Furnished_Wood_Floor", board("wood", 2.4, 0.0, Finish::Polished)},
+        {"Foam_Ground", board("wood", 2.4, 0.0, Finish::Foam, Mount::BuiltIn)},       // EVA foam tiles on the floor
+        {"Furnished_Wood_Floor", board("wood", 2.4, 0.0, Finish::Polished, Mount::BuiltIn)},
         {"Glass", board("glass", 16 * kIn, 0.005)},
         {"Metal", board("metal", 12 * kIn, 0.25 * kIn)},
     };
@@ -119,6 +125,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     const std::string out = argv[2];
+    const int set = argc >= 4 ? std::atoi(argv[3]) : 0;
     std::string line;
     int n = 0;
     while (std::getline(cf, line)) {
@@ -132,7 +139,9 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "skip unknown case: %s\n", line.c_str());
             continue;
         }
-        auto v = make_desc_voice(oi->second, si->second, fs, true);
+        BodyDesc tgt = si->second;
+        tgt.surface_set = set;
+        auto v = make_desc_voice(oi->second, tgt, fs, true);
         v->set_motion(Motion::Slide);
         const int n0 = static_cast<int>(0.3 * fs), nT = static_cast<int>(dur * fs),
                   n1 = static_cast<int>(0.5 * fs);

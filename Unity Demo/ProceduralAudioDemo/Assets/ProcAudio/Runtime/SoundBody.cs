@@ -43,9 +43,16 @@ namespace ProcAudio
         Vector3 startPos;
         Quaternion startRot;
 
+        [Tooltip("Balls only: the Rigidbody's spin limit (rad/s). Unity's default, 50 rad/s, held " +
+                 "the 6 cm steel ball to 1.55 m/s on the ramp (it stopped speeding up halfway down); " +
+                 "rolling at v needs v / r: a 5 cm ball at 10 m/s spins at 400 rad/s.")]
+        public float maxBallSpin = 1000f;
+
         void Awake()
         {
             Body = GetComponent<Rigidbody>();
+            if (Body != null && description.shape == PaShape.Ball)
+                Body.maxAngularVelocity = maxBallSpin;
             startPos = transform.position;
             startRot = transform.rotation;
         }

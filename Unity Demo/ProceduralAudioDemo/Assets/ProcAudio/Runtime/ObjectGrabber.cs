@@ -11,7 +11,11 @@ namespace ProcAudio
     /// The held object follows the crosshair by velocity, so it still collides.
     /// Aim at the floor (or a table) while holding and the object is pressed onto
     /// it: move the mouse and it slides there (a held object sends Held = 1: a held
-    /// ball slides instead of rolling).
+    /// ball slides instead of rolling). A held BALL is pressed gently: it comes down
+    /// quickly, touches at ~0.1 m/s and then carries about its own weight, with no
+    /// bounce, so brushing it over a surface slides instead of bouncing (impacts).
+    /// A held object keeps the orientation it was picked up with (keepOrientation):
+    /// it moves with the crosshair without turning, so sliding it does not wobble.
     /// </summary>
     public class ObjectGrabber : MonoBehaviour
     {
@@ -36,6 +40,21 @@ namespace ProcAudio
         public float jamTime = 0.5f;
         public LayerMask mask = ~0;
 
+        [Header("Pressing a held ball")]
+        [Tooltip("A held ball pressed onto a surface pushes into it with this many times its " +
+                 "weight. It was driven 1.5 cm into the surface at ~0.75 m/s every step, which " +
+                 "bounced it (impacts) instead of sliding.")]
+        public float ballPressLoad = 1f;
+        [Tooltip("While held, a ball does not bounce (its collider's bounciness is 0)")]
+        public bool ballNoBounce = true;
+
+        [Header("Orientation")]
+        [Tooltip("A held object keeps the orientation it was picked up with: its rotation is frozen, " +
+                 "so it only moves with the crosshair. Friction from a surface can no longer tip it " +
+                 "while it slides (it wobbled and caught its edges), and turning the view does not " +
+                 "turn it. Off: it turns with the view, held by a soft spring.")]
+        public bool keepOrientation = true;
+
         public SoundBody Held => heldBody;
         public SoundBody Hover { get; private set; }
 
@@ -45,6 +64,11 @@ namespace ProcAudio
         float savedDamping, savedAngularDamping;
         bool savedGravity;
         RigidbodyInterpolation savedInterp;
+        RigidbodyConstraints savedConstraints;
+        Quaternion holdRotation;
+        Collider[] heldColliders;
+        PhysicsMaterial[] savedMaterials;
+        bool heldIsBall;
         Vector3 target;
         float jamFor;
 
@@ -104,19 +128,56 @@ namespace ProcAudio
             rb.angularDamping = 0f;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.angularVelocity = Vector3.zero;
-            // keep its orientation relative to where the player faces
+            savedConstraints = rb.constraints;
+            holdRotation = rb.rotation;
+            if (keepOrientation) rb.constraints = savedConstraints | RigidbodyConstraints.FreezeRotation;
+            // (keepOrientation off) keep its orientation relative to where the player faces
             rotOffset = Quaternion.Inverse(YawRotation()) * rb.rotation;
             SetIgnore(true);
+            heldIsBall = heldBody != null && heldBody.description.shape == PaShape.Ball;
+            heldColliders = rb.GetComponentsInChildren<Collider>();
+            savedMaterials = new PhysicsMaterial[heldColliders.Length];
+            for (int i = 0; i < heldColliders.Length; ++i)
+            {
+                savedMaterials[i] = heldColliders[i].sharedMaterial;
+                if (heldIsBall && ballNoBounce) heldColliders[i].sharedMaterial = NoBounce(savedMaterials[i]);
+            }
+        }
+
+        // a copy of the material with no bounce (friction kept), made once per material
+        static readonly System.Collections.Generic.Dictionary<PhysicsMaterial, PhysicsMaterial> noBounce =
+            new System.Collections.Generic.Dictionary<PhysicsMaterial, PhysicsMaterial>();
+        static PhysicsMaterial noBounceDefault;
+        static PhysicsMaterial NoBounce(PhysicsMaterial m)
+        {
+            if (m == null)
+                return noBounceDefault != null ? noBounceDefault : noBounceDefault = new PhysicsMaterial("held (no bounce)")
+                    { bounciness = 0f, bounceCombine = PhysicsMaterialCombine.Minimum };
+            if (noBounce.TryGetValue(m, out var c) && c != null) return c;
+            c = new PhysicsMaterial(m.name + " (held, no bounce)")
+            {
+                dynamicFriction = m.dynamicFriction, staticFriction = m.staticFriction,
+                frictionCombine = m.frictionCombine,
+                bounciness = 0f, bounceCombine = PhysicsMaterialCombine.Minimum,
+            };
+            noBounce[m] = c;
+            return c;
         }
 
         public void Release(Vector3 throwVelocity)
         {
             if (held == null) return;
             SetIgnore(false);
+            if (heldColliders != null)
+                for (int i = 0; i < heldColliders.Length; ++i)
+                    if (heldColliders[i] != null) heldColliders[i].sharedMaterial = savedMaterials[i];
+            heldColliders = null;
+            savedMaterials = null;
             held.useGravity = savedGravity;
             held.linearDamping = savedDamping;
             held.angularDamping = savedAngularDamping;
             held.interpolation = savedInterp;
+            held.constraints = savedConstraints;
             if (throwVelocity != Vector3.zero) held.linearVelocity += throwVelocity;
             if (heldBody != null)
             {
@@ -154,6 +215,8 @@ namespace ProcAudio
                 if (h.distance < best) { best = h.distance; bestHit = h; }
             }
             SoundBody pressing = null;
+            Vector3 pressNormal = Vector3.zero;
+            float ballExt = 0f;
             if (best < float.MaxValue)
             {
                 float ext = HalfExtentAlong(held, bestHit.normal);
@@ -162,20 +225,43 @@ namespace ProcAudio
                 {
                     target = onSurface;
                     pressing = bestHit.collider.GetComponentInParent<SoundBody>();
+                    pressNormal = bestHit.normal;
+                    ballExt = ext;
                 }
             }
             if (heldBody != null) heldBody.pressedOn = pressing;
 
             Vector3 v = (target - held.position) * (follow / Time.fixedDeltaTime);
+            if (heldIsBall && pressNormal != Vector3.zero)
+            {
+                // Along the surface normal a held ball closes half its gap to the surface
+                // per step (fast from afar, no overshoot) and then pushes on with a speed
+                // the contact stops every step: impulse m v per step = ballPressLoad x its
+                // weight. Never faster into it than that, so it never bounces.
+                Vector3 n = pressNormal;
+                float gapToSurface = Vector3.Dot(held.position - bestHit.point, n) - ballExt;
+                float press = ballPressLoad * Physics.gravity.magnitude * Time.fixedDeltaTime;
+                float toward = Mathf.Max(0f, gapToSurface * (follow / Time.fixedDeltaTime) + press);
+                v = (v - n * Vector3.Dot(v, n)) - n * toward;
+            }
             held.linearVelocity = Vector3.ClampMagnitude(v, maxSpeed);
 
-            Quaternion want = YawRotation() * rotOffset;
-            Quaternion delta = want * Quaternion.Inverse(held.rotation);
-            delta.ToAngleAxis(out float angle, out Vector3 axis);
-            if (angle > 180f) angle -= 360f;
-            held.angularVelocity = float.IsFinite(axis.x) && Mathf.Abs(angle) > 0.01f
-                ? axis * (angle * Mathf.Deg2Rad * 0.3f / Time.fixedDeltaTime)
-                : Vector3.zero;
+            if (keepOrientation)
+            {
+                // rotation frozen: no torque turns it; undo any drift of the solver
+                held.angularVelocity = Vector3.zero;
+                if (Quaternion.Angle(held.rotation, holdRotation) > 0.01f) held.MoveRotation(holdRotation);
+            }
+            else
+            {
+                Quaternion want = YawRotation() * rotOffset;
+                Quaternion delta = want * Quaternion.Inverse(held.rotation);
+                delta.ToAngleAxis(out float angle, out Vector3 axis);
+                if (angle > 180f) angle -= 360f;
+                held.angularVelocity = float.IsFinite(axis.x) && Mathf.Abs(angle) > 0.01f
+                    ? axis * (angle * Mathf.Deg2Rad * 0.3f / Time.fixedDeltaTime)
+                    : Vector3.zero;
+            }
 
             // snagged far away, or wedged: the hold keeps forcing it into geometry
             float gap = (held.position - target).magnitude;

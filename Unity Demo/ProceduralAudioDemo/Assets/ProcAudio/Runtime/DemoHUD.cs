@@ -13,7 +13,9 @@ namespace ProcAudio
     /// object under the crosshair is doing, and an event log.
     ///   Tab / Esc  free the cursor for the panel (click the scene to look again)
     ///   1..9       floor surface          R  reset objects
-    /// Levels per motion (Impact 0 dB, Roll +35, Slide +50) live in the FMOD
+    ///   M          surface data for slides (A/B): Tuned presets, Measured
+    ///              roughness, Measured with the slide level matched to Tuned
+    /// Levels per motion (Impact 0 dB, Roll +35, Slide +20) live in the FMOD
     /// events (Level automated by the Motion parameter).
     /// </summary>
     public class DemoHUD : MonoBehaviour
@@ -88,6 +90,9 @@ namespace ProcAudio
                     for (int i = 0; i < Mathf.Min(9, floor.options.Count); ++i)
                         if (kb[Key.Digit1 + i].wasPressedThisFrame) floor.Select(i);
                 }
+                var cam = ContactAudioManager.Instance;
+                if (kb.mKey.wasPressedThisFrame && cam != null)
+                    cam.SetSurfaceData((ContactAudioManager.SurfaceDataSet)(((int)cam.surfaceData + 1) % 3));
                 if (kb.rKey.wasPressedThisFrame)
                 {
                     if (grabber != null) grabber.Release(Vector3.zero);
@@ -118,6 +123,9 @@ namespace ProcAudio
             if (mgr != null) sb.Append("   ·   rolling/sliding: ").Append(mgr.SustainedCount)
                                .Append("   ·   instances made: ").Append(mgr.InstancesCreated);
             sb.Append('\n');
+            if (mgr != null)
+                sb.Append("Slide surfaces [M]: <b>").Append(ContactAudioManager.SurfaceDataName(mgr.surfaceData))
+                  .Append("</b>\n");
 
             var b = grabber != null ? (grabber.Held != null ? grabber.Held : grabber.Hover) : null;
             if (b != null)

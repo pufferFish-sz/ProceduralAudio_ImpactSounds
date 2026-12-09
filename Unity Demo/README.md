@@ -8,21 +8,46 @@ a slide.
 
 Open `Assets/Scenes/ImpactDemo.unity` and press Play. At start the contact
 manager plays silent instances that build the plug-in's rolling and sliding
-tables (about 20 s; the HUD shows "Warming up… N left").
+tables (about 13 s; the HUD shows "Warming up… N left", then the log prints
+"Warm-up done in X s").
 
 ## Controls
 
 | | |
 |---|---|
 | WASD, Shift, Space | move, run, jump |
+| Q / E | lower / raise the view (eye height 0.3–2.4 m, Shift for faster). Lower it to the table to press and slide objects on it |
 | Left click | pick up / let go |
 | Right click | throw (while holding) |
 | Mouse wheel | hold distance |
-| Aim at the floor or table while holding | the object is pressed onto it; move the mouse to slide it (a held ball slides). A picked-up object first comes 25 cm toward you and off the surface, so aim a little lower (or scroll out) to press it down again |
+| Aim at the floor or table while holding | the object is pressed onto it; move the mouse to slide it (a held ball slides). A picked-up object first comes 25 cm toward you and off the surface, so aim a little lower (or scroll out) to press it down again. A held ball is pressed gently (about its own weight, touching down at ~0.1 m/s) and does not bounce while held, so it slides instead of hitting. A held object keeps the orientation it was picked up with (it does not turn with the view or tip on the surface), so it slides without wobbling |
 | Walk into a box | push it |
-| 1–7 or the dropdown | ground surface: concrete, wood, varnished wood, tiles, carpet, stone, steel deck |
+| 1–7 or the dropdown | ground surface: polished concrete (30 cm slab), wood, varnished wood, tiles, carpet, stone, steel deck |
 | R | reset all objects |
+| M | slide surfaces, for A/B listening: Tuned presets (by ear) → Measured roughness → Measured, level matched. The HUD shows which is active |
 | Tab / Esc | free the cursor for the panel; click the scene to look again |
+
+### A/B: tuned vs measured surface roughness
+
+The floors' roughness presets were set by ear. **Measured** sets each floor
+whose roughness has been published to that measurement: the profile's R_a after
+a 0.8 mm cut-off matches oiled wood floors (3.2 µm), polyurethane-coated
+floors (0.35 µm), porcelain tiles (1.9 µm) and hot-rolled steel (1.25 µm).
+Concrete, stone, rug and foam have no measurement and keep their presets. It
+also drops the slide's −18 dB output trim, so a slide is what the model
+gives. **Measured, level matched** is the same sound scaled so that the
+demo's median slide is as loud as with the tuned presets, so only the timbre
+differs.
+
+Only slides change; impacts and rolls are identical in all three. Measured
+slides are a median 21 dB louder than tuned (18 dB from the trim, the rest from
+the rougher surfaces; 17.6–36 dB depending on object and floor). They are
+also grainier: on the rougher surfaces a sliding face keeps lifting off and
+landing (a wooden box at 0.5 m/s lands 1000–1700 times a second on the
+measured wood floor, tiles and steel deck, against 0–90 with the tuned
+presets; `procaudio_render slide_grain`). The first
+switch to a measured set warms up its slide tables (the HUD counts them down).
+The levels come from `procaudio_render demo_levels 48000 <set>`.
 
 ## FMOD side
 
@@ -33,14 +58,17 @@ FMOD project: `FMOD Test/FMOD_Project_Test`. It builds its banks into
 bank. Each event holds one ProcAudio Contact instrument with that object's
 body baked in (shape, material, size). The other body is never baked in:
 the game describes it through parameters, so any object can meet any other
-object or surface without authoring the combinations.
+object or surface without authoring the combinations. Each event's spatializer
+uses inverse distance rolloff (1/r, −6 dB per doubling of distance) from 1 m,
+where the plug-in is calibrated, to 20 m. Studio's default, Linear Squared,
+barely attenuated at room distances and then fell off fast.
 
 **Parameters.** Shared presets in the "ProcAudio Contact" folder:
 
 | parameter | values | drives |
 |---|---|---|
 | Motion | Impact, Roll, Slide | Game Motion (overrides the Motion dropdown), and Level (0 / +35 / +20 dB; Slide was +50, which put slides on concrete as loud as the drops) |
-| Speed | m/s | hit speed, or rolling / slip speed |
+| Speed | m/s, 0–20 | hit speed, or rolling / slip speed. The game caps a hit at 20 m/s, but at 10 m/s when glass or ceramic is involved (a glass object, or the tiled floor), so hard throws of those stay at the level they had |
 | Held | Free, Held | Game Obj Mount |
 | Target Shape | Ball, Stick, Box, Panel, Ground | Game Target |
 | Target Material | metal … ceramic | Game Tgt Mat |
@@ -48,6 +76,7 @@ object or surface without authoring the combinations.
 | Target Mount | Free, Held, Resting, Built-in | Game Tgt Mount |
 | Target Size | m | Tgt Size |
 | Target Thickness | m (0 = auto) | Tgt Thickness |
+| Surface Data | Tuned, Measured, Measured matched | Surface Data (plug-in v2.6): which roughness the target's slides read |
 
 FMOD Studio applies automation to float plug-in parameters only, so the
 dropdowns are driven through the plug-in's v2.5 "Game" floats (−1 = off, else
@@ -123,7 +152,29 @@ What `ContactAudioManager` does:
   - contact chatter of a pair already touching must be a real re-hit
     (≥ 0.35 m/s);
   - no restart of a pair's roll / slide more often than every 0.25 s;
-  - caps on new impacts per step and on running rolls / slides.
+  - caps on new impacts per step and on running rolls / slides;
+  - after an impact, a pair's roll / slide waits before it starts: 0.05 s
+    after a small drop (≤ 1 m/s, such as a ball rolling off the ramp onto the
+    floor), up to 0.25 s after a real hit (≥ 2.5 m/s).
+- **Balls spin freely.** Unity limits a rigidbody's spin to 50 rad/s, which
+  held the 6 cm steel ball to 1.55 m/s halfway down the ramp; `SoundBody`
+  raises the limit to 1000 rad/s for balls.
+- **Recording (diagnostics).** L in Play mode starts and stops a recording of
+  every contact step to `ProceduralAudioDemo/Logs/procaudio_contacts.csv`: the
+  speed and load sent, each object's status (why a roll or slide is silent),
+  every impact, and each roll / slide instance's output level from FMOD's
+  meter.
+
+- **Warm-up.** A new pair's rolling and sliding tables take 0.5–1.5 s to
+  build, and the plug-in keeps them for the whole run. At start the manager
+  plays silent Speed-0 instances against the floor first, then the walls,
+  table and ramp, 6 at a time, each for 1.5 s. Only one instance is queued
+  for each set of tables. Objects and surfaces that share tables share it:
+  a box slides on the same tables held or free, and the three cardboard boxes
+  share theirs, as do the table and ramp (both varnished wood). So the scene
+  needs 51 instances instead of 104: the floor, the walls (rough concrete) and
+  the table and ramp each need their own 17. Selecting a floor warms only
+  the tables it still lacks; a floor selected before costs nothing.
 
 The HUD counts the instances made, so churn shows up there.
 

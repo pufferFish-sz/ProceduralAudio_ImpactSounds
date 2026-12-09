@@ -26,21 +26,22 @@
 			<destination>{b9c59b23-e5e3-4210-bcd2-8dbbfe375c7c}</destination>
 		</relationship>
 		<relationship name="groupTracks">
-			<destination>{4e08819c-1529-41a6-a8ed-3c3d40931e92}</destination>
+			<destination>{aa4adac3-1bd1-4285-8965-fb58ba32b93a}</destination>
 		</relationship>
 		<relationship name="timeline">
 			<destination>{98173783-de24-4a94-bc4e-5d0796e82f44}</destination>
 		</relationship>
 		<relationship name="parameters">
-			<destination>{815ec166-f09b-4436-8e2c-200d706b4f92}</destination>
-			<destination>{4f80adf8-32a0-4c68-828e-d67fabb3e09a}</destination>
-			<destination>{5039700c-dad3-4546-8a51-e40567e93fe0}</destination>
-			<destination>{3bd09ccf-4db5-47d1-8668-13f6599e5944}</destination>
-			<destination>{abd37c1d-d36a-4a91-adbe-dd019a8d9791}</destination>
-			<destination>{febf2b59-5107-49e9-bf50-2b75154d4773}</destination>
-			<destination>{3d44d148-bf9b-4206-8ec3-1351717f7f0b}</destination>
-			<destination>{fe96692c-d0f9-40b1-af5c-9dba71199231}</destination>
-			<destination>{a29b711c-3373-4682-9992-f7c8e6232ea6}</destination>
+			<destination>{b1e72c14-b02d-490a-b489-05ad6263858e}</destination>
+			<destination>{72e6b14e-a17f-463b-943a-ec93da46c732}</destination>
+			<destination>{8d1bac44-29fc-49c6-bcf9-922d1e404d68}</destination>
+			<destination>{ab3df19c-2b57-4ebf-8501-6380a394bd09}</destination>
+			<destination>{726531fc-0612-4883-a84a-fa813adf4a9e}</destination>
+			<destination>{8b691cb6-8938-4857-b0cf-d1ed60489822}</destination>
+			<destination>{75a02016-39a4-4a91-a344-e0a58be464c3}</destination>
+			<destination>{443a29f3-faaa-4e5e-91d4-e1e4f938e787}</destination>
+			<destination>{4299f3b5-a410-4a9f-9a3d-ac23edc1a39b}</destination>
+			<destination>{835bfc33-ea6a-4869-b3c4-7aa914e3d0dd}</destination>
 		</relationship>
 		<relationship name="banks">
 			<destination>{26d21137-68bc-4c93-b5f8-d0752f635dbe}</destination>
@@ -69,65 +70,70 @@
 	</object>
 	<object class="EventAutomatableProperties" id="{b9366e53-4a20-415b-aed2-232831054d4a}" />
 	<object class="MarkerTrack" id="{b9c59b23-e5e3-4210-bcd2-8dbbfe375c7c}" />
-	<object class="GroupTrack" id="{4e08819c-1529-41a6-a8ed-3c3d40931e92}">
+	<object class="GroupTrack" id="{aa4adac3-1bd1-4285-8965-fb58ba32b93a}">
 		<relationship name="modules">
-			<destination>{3f43c9fc-e91c-45bb-b347-5f163befba10}</destination>
+			<destination>{f4aea3b3-3545-49dc-9dad-3e8d3da69596}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
-			<destination>{d55688d0-5e93-4b9e-a02c-facf8d9e2022}</destination>
+			<destination>{ac7a7ed8-b254-4411-a64d-f90d6ad86ab7}</destination>
 		</relationship>
 	</object>
 	<object class="Timeline" id="{98173783-de24-4a94-bc4e-5d0796e82f44}">
 		<relationship name="modules">
-			<destination>{3f43c9fc-e91c-45bb-b347-5f163befba10}</destination>
+			<destination>{f4aea3b3-3545-49dc-9dad-3e8d3da69596}</destination>
 		</relationship>
 		<relationship name="markers">
-			<destination>{feafa235-a0ee-41b5-9e8b-0dc4008b7c98}</destination>
+			<destination>{8fd2aff3-9fa4-47d5-88ba-e43f7493a441}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{815ec166-f09b-4436-8e2c-200d706b4f92}">
+	<object class="ParameterProxy" id="{b1e72c14-b02d-490a-b489-05ad6263858e}">
 		<relationship name="preset">
 			<destination>{298feb34-7c47-4e74-911d-6310f752a541}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{4f80adf8-32a0-4c68-828e-d67fabb3e09a}">
+	<object class="ParameterProxy" id="{72e6b14e-a17f-463b-943a-ec93da46c732}">
 		<relationship name="preset">
 			<destination>{92ca5718-fb83-407a-914e-23eb75143dfc}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{5039700c-dad3-4546-8a51-e40567e93fe0}">
+	<object class="ParameterProxy" id="{8d1bac44-29fc-49c6-bcf9-922d1e404d68}">
 		<relationship name="preset">
 			<destination>{bb480b90-86a4-4bd2-909e-7c2d585a1e2c}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{3bd09ccf-4db5-47d1-8668-13f6599e5944}">
+	<object class="ParameterProxy" id="{ab3df19c-2b57-4ebf-8501-6380a394bd09}">
 		<relationship name="preset">
 			<destination>{cac8295f-36bb-421c-9bdc-8cdaa2cf09fd}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{abd37c1d-d36a-4a91-adbe-dd019a8d9791}">
+	<object class="ParameterProxy" id="{726531fc-0612-4883-a84a-fa813adf4a9e}">
 		<relationship name="preset">
 			<destination>{45fbb868-b3a4-452f-915f-66a1ed7c11ed}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{febf2b59-5107-49e9-bf50-2b75154d4773}">
+	<object class="ParameterProxy" id="{8b691cb6-8938-4857-b0cf-d1ed60489822}">
 		<relationship name="preset">
 			<destination>{eac41bf9-a5ae-4694-8722-df0cfae966db}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{3d44d148-bf9b-4206-8ec3-1351717f7f0b}">
+	<object class="ParameterProxy" id="{75a02016-39a4-4a91-a344-e0a58be464c3}">
 		<relationship name="preset">
 			<destination>{f9c4a569-534c-4f29-b6a3-6e1eb8a357b2}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{fe96692c-d0f9-40b1-af5c-9dba71199231}">
+	<object class="ParameterProxy" id="{443a29f3-faaa-4e5e-91d4-e1e4f938e787}">
 		<relationship name="preset">
 			<destination>{b6cdcae9-6e43-43f4-83e7-d4d79b8bf469}</destination>
 		</relationship>
 	</object>
-	<object class="ParameterProxy" id="{a29b711c-3373-4682-9992-f7c8e6232ea6}">
+	<object class="ParameterProxy" id="{4299f3b5-a410-4a9f-9a3d-ac23edc1a39b}">
 		<relationship name="preset">
 			<destination>{8223a27d-b12e-4996-97c9-50cdb8f26505}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterProxy" id="{835bfc33-ea6a-4869-b3c4-7aa914e3d0dd}">
+		<relationship name="preset">
+			<destination>{5c000383-1f49-4472-9229-e9242198f816}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{0cfacef3-3d59-4082-bd7b-56fd95ea8d45}">
@@ -147,7 +153,7 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{50ab4208-c78a-4966-bf90-3fb24a1b2cd6}" />
-	<object class="PluginSound" id="{3f43c9fc-e91c-45bb-b347-5f163befba10}">
+	<object class="PluginSound" id="{f4aea3b3-3545-49dc-9dad-3e8d3da69596}">
 		<property name="isAsync">
 			<value>true</value>
 		</property>
@@ -158,27 +164,27 @@
 			<value>0.10000000000000001</value>
 		</property>
 		<relationship name="modulators">
-			<destination>{d1279d0f-af58-4233-a98d-d81cf681c4ba}</destination>
+			<destination>{e99f609a-6798-4c13-a102-90c6cce9492d}</destination>
 		</relationship>
 		<relationship name="plugin">
-			<destination>{75417d92-dffc-4f43-bd91-91658ea95dba}</destination>
+			<destination>{6dfdf83b-df2e-4082-94ba-db3eb48d94f2}</destination>
 		</relationship>
 	</object>
-	<object class="EventMixerGroup" id="{d55688d0-5e93-4b9e-a02c-facf8d9e2022}">
+	<object class="EventMixerGroup" id="{ac7a7ed8-b254-4411-a64d-f90d6ad86ab7}">
 		<property name="name">
 			<value>Contact</value>
 		</property>
 		<relationship name="effectChain">
-			<destination>{47258e22-500e-4704-af37-fae0e7cac3e0}</destination>
+			<destination>{247baa9d-9536-493a-8b60-5e0f38b90f26}</destination>
 		</relationship>
 		<relationship name="panner">
-			<destination>{61a8e237-e1fd-4857-aa2a-7aab615d6ce1}</destination>
+			<destination>{9a956753-82e3-4c15-a61d-d9c8dc35da73}</destination>
 		</relationship>
 		<relationship name="output">
 			<destination>{0cfacef3-3d59-4082-bd7b-56fd95ea8d45}</destination>
 		</relationship>
 	</object>
-	<object class="SustainPoint" id="{feafa235-a0ee-41b5-9e8b-0dc4008b7c98}">
+	<object class="SustainPoint" id="{8fd2aff3-9fa4-47d5-88ba-e43f7493a441}">
 		<property name="position">
 			<value>0.050000000000000003</value>
 		</property>
@@ -189,7 +195,7 @@
 			<destination>{b9c59b23-e5e3-4210-bcd2-8dbbfe375c7c}</destination>
 		</relationship>
 		<relationship name="triggerConditions">
-			<destination>{3306b5bc-5a22-4c06-b900-3e13b00d0b3b}</destination>
+			<destination>{4a0b9dde-3897-4b3d-bba8-541373af6bce}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{2054ba9b-3cf7-42a5-a1f8-40fa568d4162}">
@@ -200,7 +206,7 @@
 	</object>
 	<object class="MixerBusPanner" id="{8a2d8347-88d8-4913-94d7-e2bf3537f85a}" />
 	<object class="MixerBusFader" id="{28a041d7-dc80-434d-baa2-f71df24ea33e}" />
-	<object class="ADSRModulator" id="{d1279d0f-af58-4233-a98d-d81cf681c4ba}">
+	<object class="ADSRModulator" id="{e99f609a-6798-4c13-a102-90c6cce9492d}">
 		<property name="nameOfPropertyBeingModulated">
 			<value>volume</value>
 		</property>
@@ -217,45 +223,46 @@
 			<value>2500</value>
 		</property>
 	</object>
-	<object class="Plugin" id="{75417d92-dffc-4f43-bd91-91658ea95dba}">
+	<object class="Plugin" id="{6dfdf83b-df2e-4082-94ba-db3eb48d94f2}">
 		<property name="identifier">
 			<value>ProcAudio Contact</value>
 		</property>
 		<relationship name="pluginParameters">
-			<destination>{d7427989-f7f5-4b3e-b2e4-c7b3eb706340}</destination>
-			<destination>{5ea38f1b-2710-4a02-bd87-8ef2060c7f44}</destination>
-			<destination>{1bbfa1c1-e721-41fc-b792-d215fface161}</destination>
-			<destination>{a4d5f536-f010-45f5-ae80-d6fc1f3345d0}</destination>
-			<destination>{ef26a9f5-c76a-4ca8-91e1-bff10e94ecd3}</destination>
-			<destination>{e75d8583-911f-4c42-9480-8851a82c5410}</destination>
-			<destination>{8847e0d5-26fd-4a59-9e90-f86d78cfd278}</destination>
-			<destination>{d92a201e-c8e5-42cf-9556-f7f0ed506a93}</destination>
-			<destination>{5db31f45-e448-4dd6-bc44-045b33ae211f}</destination>
-			<destination>{31b284c3-ced3-41f3-8ddf-55cbca454b12}</destination>
-			<destination>{3126ede6-26c4-4f7c-a3ec-8dbebbc84565}</destination>
-			<destination>{94f7fee1-295d-4b29-a0c7-151bac7d1ba0}</destination>
-			<destination>{6cc13b28-8fbf-41dd-9fcb-4233658540c2}</destination>
-			<destination>{283b2e5d-4ba8-4476-b2dd-3c6218c36203}</destination>
-			<destination>{a647ab08-7994-4c29-922d-9bff536a5999}</destination>
-			<destination>{a7e06940-b430-4f6d-9aea-efc316ffbeae}</destination>
-			<destination>{34b1c1a3-2fdd-4c43-92df-22afd3c52a2c}</destination>
-			<destination>{a7183719-d5ec-4c68-9fd0-5fb74538743e}</destination>
-			<destination>{b086301d-3b4b-4827-9ba6-9a6372550151}</destination>
-			<destination>{002eed70-aa03-4032-a38f-32a7300410ab}</destination>
-			<destination>{9cdb09f2-aeae-42e5-a6cb-db61b45dba45}</destination>
-			<destination>{34fcd57a-563b-414d-a3bd-d1ec188b7d9f}</destination>
-			<destination>{cbae70bb-c14a-4749-87ea-88cb2d379b7f}</destination>
-			<destination>{ffbe5b39-d594-4e4a-882b-6ac29b25e385}</destination>
-			<destination>{c380b33f-7809-4836-ad61-d4674eca28ce}</destination>
+			<destination>{3b4e7374-a568-4737-b5bc-3ea3e9764923}</destination>
+			<destination>{ece773f8-57dc-4c18-8fd0-41c913d978ba}</destination>
+			<destination>{2262aa0c-43df-45fe-95f0-e8e22dd575b7}</destination>
+			<destination>{0583239c-ded8-4952-b7ae-f3cac3314ad4}</destination>
+			<destination>{d4496b3a-8f60-49c8-a7c0-73910def0a32}</destination>
+			<destination>{6eb4f42d-ffa8-4779-90d2-72baafb41192}</destination>
+			<destination>{e3e25792-f230-4cfa-8a9b-61eeb1c202fb}</destination>
+			<destination>{240317fb-39a8-4edb-903e-be58456432b2}</destination>
+			<destination>{f9bcb401-a3ef-43b5-ac51-b18fdbd8c564}</destination>
+			<destination>{95cac8ab-8a9c-48a9-94fb-1c9447087c23}</destination>
+			<destination>{aa173b15-852f-4538-98db-e5a9967bc7b2}</destination>
+			<destination>{84cbb5ba-7e96-427d-9d5d-07c250b731cf}</destination>
+			<destination>{18f1916c-4f98-4e70-8617-e8cae5098043}</destination>
+			<destination>{4c84e790-5915-4d9f-a38b-ece53462aade}</destination>
+			<destination>{1add703d-7deb-4048-a47f-9537c6247118}</destination>
+			<destination>{0b33149b-edd5-4aca-b9eb-2a6bdb2dcd61}</destination>
+			<destination>{1152a152-5d7a-49ed-be7a-cdb40144a617}</destination>
+			<destination>{2288c91a-2017-49ef-8b3f-11a6154d8a73}</destination>
+			<destination>{cdd63100-3f1c-4a33-a2f0-9b3d82e131f4}</destination>
+			<destination>{da66de50-76d5-439f-a2e5-1f95a3ef8f01}</destination>
+			<destination>{7dd7145c-66e0-48a9-9ae9-c0b82dfa4936}</destination>
+			<destination>{fcd09427-9247-418e-b3e9-4e60808daa16}</destination>
+			<destination>{02cf5eab-cfef-4308-912d-d551120065f2}</destination>
+			<destination>{1bd9ab46-ea28-4dab-981b-4a9ce21ee1ea}</destination>
+			<destination>{880f96fe-130f-4288-bcc0-c9c2d6a7ff6a}</destination>
+			<destination>{8c798a42-8b22-4535-af7c-1de87201d40e}</destination>
 		</relationship>
 	</object>
-	<object class="MixerBusEffectChain" id="{47258e22-500e-4704-af37-fae0e7cac3e0}">
+	<object class="MixerBusEffectChain" id="{247baa9d-9536-493a-8b60-5e0f38b90f26}">
 		<relationship name="effects">
-			<destination>{721fdcda-4129-4f7e-bbdb-f7e2a9198373}</destination>
+			<destination>{2b0fc8b3-24ba-452f-9ff0-f990eddc8ff4}</destination>
 		</relationship>
 	</object>
-	<object class="MixerBusPanner" id="{61a8e237-e1fd-4857-aa2a-7aab615d6ce1}" />
-	<object class="ParameterCondition" id="{3306b5bc-5a22-4c06-b900-3e13b00d0b3b}">
+	<object class="MixerBusPanner" id="{9a956753-82e3-4c15-a61d-d9c8dc35da73}" />
+	<object class="ParameterCondition" id="{4a0b9dde-3897-4b3d-bba8-541373af6bce}">
 		<property name="minimum">
 			<value>1</value>
 		</property>
@@ -267,8 +274,15 @@
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{e0942a77-94cd-40db-bb93-a05d62d244a1}" />
-	<object class="SpatialiserEffect" id="{3633ac89-0b2c-4ef9-b86c-e928f332140d}" />
-	<object class="IntPluginParameter" id="{d7427989-f7f5-4b3e-b2e4-c7b3eb706340}">
+	<object class="SpatialiserEffect" id="{3633ac89-0b2c-4ef9-b86c-e928f332140d}">
+		<property name="distanceRolloffType">
+			<value>2</value>
+		</property>
+		<property name="overrideRange">
+			<value>true</value>
+		</property>
+	</object>
+	<object class="IntPluginParameter" id="{3b4e7374-a568-4737-b5bc-3ea3e9764923}">
 		<property name="name">
 			<value>Obj Shape</value>
 		</property>
@@ -282,7 +296,7 @@
 			<value>4</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{5ea38f1b-2710-4a02-bd87-8ef2060c7f44}">
+	<object class="IntPluginParameter" id="{ece773f8-57dc-4c18-8fd0-41c913d978ba}">
 		<property name="name">
 			<value>Obj Material</value>
 		</property>
@@ -296,7 +310,7 @@
 			<value>8</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{1bbfa1c1-e721-41fc-b792-d215fface161}">
+	<object class="IntPluginParameter" id="{2262aa0c-43df-45fe-95f0-e8e22dd575b7}">
 		<property name="name">
 			<value>Obj Mount</value>
 		</property>
@@ -310,7 +324,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{a4d5f536-f010-45f5-ae80-d6fc1f3345d0}">
+	<object class="FloatPluginParameter" id="{0583239c-ded8-4952-b7ae-f3cac3314ad4}">
 		<property name="name">
 			<value>Obj Size</value>
 		</property>
@@ -321,7 +335,7 @@
 			<value>{(0.000000,0.005000)(0.090909,0.010000)(0.181818,0.020000)(0.272727,0.050000)(0.363636,0.100000)(0.454545,0.200000)(0.545455,0.500000)(0.636364,1.000000)(0.727273,2.000000)(0.818182,5.000000)(0.909091,10.000000)(1.000000,20.000000)}</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{ef26a9f5-c76a-4ca8-91e1-bff10e94ecd3}">
+	<object class="FloatPluginParameter" id="{d4496b3a-8f60-49c8-a7c0-73910def0a32}">
 		<property name="name">
 			<value>Obj Thickness</value>
 		</property>
@@ -332,7 +346,7 @@
 			<value>{(0.000000,0.000000)(0.111111,0.000500)(0.222222,0.001000)(0.333333,0.002000)(0.444444,0.005000)(0.555556,0.010000)(0.666667,0.020000)(0.777778,0.050000)(0.888889,0.100000)(1.000000,0.300000)}</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{e75d8583-911f-4c42-9480-8851a82c5410}">
+	<object class="FloatPluginParameter" id="{6eb4f42d-ffa8-4779-90d2-72baafb41192}">
 		<property name="name">
 			<value>Obj Hit Pos</value>
 		</property>
@@ -343,7 +357,7 @@
 			<value>{(0.000000,0.000000)(1.000000,1.000000)}</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{8847e0d5-26fd-4a59-9e90-f86d78cfd278}">
+	<object class="IntPluginParameter" id="{e3e25792-f230-4cfa-8a9b-61eeb1c202fb}">
 		<property name="name">
 			<value>Target</value>
 		</property>
@@ -357,7 +371,7 @@
 			<value>5</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{d92a201e-c8e5-42cf-9556-f7f0ed506a93}">
+	<object class="IntPluginParameter" id="{240317fb-39a8-4edb-903e-be58456432b2}">
 		<property name="name">
 			<value>Tgt Material</value>
 		</property>
@@ -371,7 +385,7 @@
 			<value>8</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{5db31f45-e448-4dd6-bc44-045b33ae211f}">
+	<object class="IntPluginParameter" id="{f9bcb401-a3ef-43b5-ac51-b18fdbd8c564}">
 		<property name="name">
 			<value>Tgt Finish</value>
 		</property>
@@ -382,10 +396,10 @@
 			<value>0</value>
 		</property>
 		<property name="maximumValue">
-			<value>3</value>
+			<value>4</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{31b284c3-ced3-41f3-8ddf-55cbca454b12}">
+	<object class="IntPluginParameter" id="{95cac8ab-8a9c-48a9-94fb-1c9447087c23}">
 		<property name="name">
 			<value>Tgt Mount</value>
 		</property>
@@ -399,7 +413,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{3126ede6-26c4-4f7c-a3ec-8dbebbc84565}">
+	<object class="FloatPluginParameter" id="{aa173b15-852f-4538-98db-e5a9967bc7b2}">
 		<property name="name">
 			<value>Tgt Size</value>
 		</property>
@@ -410,10 +424,10 @@
 			<value>{(0.000000,0.005000)(0.090909,0.010000)(0.181818,0.020000)(0.272727,0.050000)(0.363636,0.100000)(0.454545,0.200000)(0.545455,0.500000)(0.636364,1.000000)(0.727273,2.000000)(0.818182,5.000000)(0.909091,10.000000)(1.000000,20.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{023fcdd3-74b9-44b4-b7e9-01743a614c2e}</destination>
+			<destination>{7187b11d-72de-4a96-995f-745337592d44}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{94f7fee1-295d-4b29-a0c7-151bac7d1ba0}">
+	<object class="FloatPluginParameter" id="{84cbb5ba-7e96-427d-9d5d-07c250b731cf}">
 		<property name="name">
 			<value>Tgt Thickness</value>
 		</property>
@@ -424,10 +438,10 @@
 			<value>{(0.000000,0.000000)(0.111111,0.000500)(0.222222,0.001000)(0.333333,0.002000)(0.444444,0.005000)(0.555556,0.010000)(0.666667,0.020000)(0.777778,0.050000)(0.888889,0.100000)(1.000000,0.300000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{c0c2ca3c-b997-49c2-9788-5b502c433115}</destination>
+			<destination>{6124102d-5eef-4608-81af-5e5c12428b6f}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{6cc13b28-8fbf-41dd-9fcb-4233658540c2}">
+	<object class="FloatPluginParameter" id="{18f1916c-4f98-4e70-8617-e8cae5098043}">
 		<property name="name">
 			<value>Tgt Hit Pos</value>
 		</property>
@@ -438,7 +452,7 @@
 			<value>{(0.000000,0.000000)(1.000000,1.000000)}</value>
 		</property>
 	</object>
-	<object class="IntPluginParameter" id="{283b2e5d-4ba8-4476-b2dd-3c6218c36203}">
+	<object class="IntPluginParameter" id="{4c84e790-5915-4d9f-a38b-ece53462aade}">
 		<property name="name">
 			<value>Motion</value>
 		</property>
@@ -452,7 +466,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{a647ab08-7994-4c29-922d-9bff536a5999}">
+	<object class="FloatPluginParameter" id="{1add703d-7deb-4048-a47f-9537c6247118}">
 		<property name="name">
 			<value>Speed</value>
 		</property>
@@ -460,13 +474,13 @@
 			<value>2</value>
 		</property>
 		<property name="curve">
-			<value>{(0.000000,0.000000)(0.125000,0.050000)(0.250000,0.100000)(0.375000,0.250000)(0.500000,0.500000)(0.625000,1.000000)(0.750000,2.000000)(0.875000,5.000000)(1.000000,10.000000)}</value>
+			<value>{(0.000000,0.000000)(0.111111,0.050000)(0.222222,0.100000)(0.333333,0.250000)(0.444444,0.500000)(0.555556,1.000000)(0.666667,2.000000)(0.777778,5.000000)(0.888889,10.000000)(1.000000,20.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{5ff0d96b-e403-435f-9c62-4bb769372153}</destination>
+			<destination>{d6181cff-9469-451d-8e49-fec98e9e99f9}</destination>
 		</relationship>
 	</object>
-	<object class="IntPluginParameter" id="{a7e06940-b430-4f6d-9aea-efc316ffbeae}">
+	<object class="IntPluginParameter" id="{0b33149b-edd5-4aca-b9eb-2a6bdb2dcd61}">
 		<property name="name">
 			<value>Render</value>
 		</property>
@@ -480,7 +494,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{34b1c1a3-2fdd-4c43-92df-22afd3c52a2c}">
+	<object class="FloatPluginParameter" id="{1152a152-5d7a-49ed-be7a-cdb40144a617}">
 		<property name="name">
 			<value>Level</value>
 		</property>
@@ -491,10 +505,10 @@
 			<value>{(0.000000,-40.000000)(1.000000,80.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{9cb6430e-1eac-433f-b2f2-29045f8c1738}</destination>
+			<destination>{d102aa1b-a16f-4258-b615-3b606b459cc8}</destination>
 		</relationship>
 	</object>
-	<object class="DataPluginParameter" id="{a7183719-d5ec-4c68-9fd0-5fb74538743e}">
+	<object class="DataPluginParameter" id="{2288c91a-2017-49ef-8b3f-11a6154d8a73}">
 		<property name="name">
 			<value>Contacts</value>
 		</property>
@@ -503,7 +517,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{b086301d-3b4b-4827-9ba6-9a6372550151}">
+	<object class="FloatPluginParameter" id="{cdd63100-3f1c-4a33-a2f0-9b3d82e131f4}">
 		<property name="name">
 			<value>Fit Length</value>
 		</property>
@@ -514,7 +528,7 @@
 			<value>{(0.000000,0.000000)(0.111111,0.050000)(0.222222,0.100000)(0.333333,0.200000)(0.444444,0.500000)(0.555556,1.000000)(0.666667,2.000000)(0.777778,5.000000)(0.888889,10.000000)(1.000000,30.000000)}</value>
 		</property>
 	</object>
-	<object class="FloatPluginParameter" id="{002eed70-aa03-4032-a38f-32a7300410ab}">
+	<object class="FloatPluginParameter" id="{da66de50-76d5-439f-a2e5-1f95a3ef8f01}">
 		<property name="name">
 			<value>Game Motion</value>
 		</property>
@@ -525,10 +539,10 @@
 			<value>{(0.000000,-1.000000)(1.000000,3.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{19822645-5414-44b6-ad1e-e754d8d31fe6}</destination>
+			<destination>{ca1e76a1-6e51-4cc2-b508-7b1947d32138}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{9cdb09f2-aeae-42e5-a6cb-db61b45dba45}">
+	<object class="FloatPluginParameter" id="{7dd7145c-66e0-48a9-9ae9-c0b82dfa4936}">
 		<property name="name">
 			<value>Game Target</value>
 		</property>
@@ -539,10 +553,10 @@
 			<value>{(0.000000,-1.000000)(1.000000,5.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{1e640241-008e-43be-8648-e83a91c10036}</destination>
+			<destination>{5326148b-2440-4e9c-9a80-8fa9810ab2da}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{34fcd57a-563b-414d-a3bd-d1ec188b7d9f}">
+	<object class="FloatPluginParameter" id="{fcd09427-9247-418e-b3e9-4e60808daa16}">
 		<property name="name">
 			<value>Game Tgt Mat</value>
 		</property>
@@ -553,10 +567,10 @@
 			<value>{(0.000000,-1.000000)(1.000000,8.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{787d2c60-7681-48b0-a13a-5e1d2b07f44d}</destination>
+			<destination>{bb53d5e9-5872-449e-945e-b2f31540b0e3}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{cbae70bb-c14a-4749-87ea-88cb2d379b7f}">
+	<object class="FloatPluginParameter" id="{02cf5eab-cfef-4308-912d-d551120065f2}">
 		<property name="name">
 			<value>Game Tgt Finish</value>
 		</property>
@@ -564,13 +578,13 @@
 			<value>-1</value>
 		</property>
 		<property name="curve">
-			<value>{(0.000000,-1.000000)(1.000000,3.000000)}</value>
+			<value>{(0.000000,-1.000000)(1.000000,4.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{e7a9543c-3ee3-43d7-9d57-6093c471f9bb}</destination>
+			<destination>{0aa3960c-9a4d-4cff-b739-e0487c83bcc5}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{ffbe5b39-d594-4e4a-882b-6ac29b25e385}">
+	<object class="FloatPluginParameter" id="{1bd9ab46-ea28-4dab-981b-4a9ce21ee1ea}">
 		<property name="name">
 			<value>Game Tgt Mount</value>
 		</property>
@@ -581,10 +595,10 @@
 			<value>{(0.000000,-1.000000)(1.000000,3.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{a6d62030-a74b-4fac-a678-5316ac0fb277}</destination>
+			<destination>{f6b441be-0516-4555-80d5-c78c36fc50a1}</destination>
 		</relationship>
 	</object>
-	<object class="FloatPluginParameter" id="{c380b33f-7809-4836-ad61-d4674eca28ce}">
+	<object class="FloatPluginParameter" id="{880f96fe-130f-4288-bcc0-c9c2d6a7ff6a}">
 		<property name="name">
 			<value>Game Obj Mount</value>
 		</property>
@@ -595,222 +609,255 @@
 			<value>{(0.000000,-1.000000)(1.000000,3.000000)}</value>
 		</property>
 		<relationship name="automators">
-			<destination>{3dee1207-05c3-497b-b87a-461a84484f50}</destination>
+			<destination>{88f18d1a-2add-482c-a7dc-0962d42b16d4}</destination>
 		</relationship>
 	</object>
-	<object class="MixerBusFader" id="{721fdcda-4129-4f7e-bbdb-f7e2a9198373}" />
-	<object class="Automator" id="{023fcdd3-74b9-44b4-b7e9-01743a614c2e}">
+	<object class="FloatPluginParameter" id="{8c798a42-8b22-4535-af7c-1de87201d40e}">
+		<property name="name">
+			<value>Surface Data</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<property name="curve">
+			<value>{(0.000000,0.000000)(1.000000,2.000000)}</value>
+		</property>
+		<relationship name="automators">
+			<destination>{d3721546-0ff5-4e3b-a3f3-f4737533fc66}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusFader" id="{2b0fc8b3-24ba-452f-9ff0-f990eddc8ff4}" />
+	<object class="Automator" id="{7187b11d-72de-4a96-995f-745337592d44}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{5eb3777a-7db3-4b38-ac59-418f36db3523}</destination>
+			<destination>{8406cb1e-fd46-463f-a315-aee3af83b44e}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{c0c2ca3c-b997-49c2-9788-5b502c433115}">
+	<object class="Automator" id="{6124102d-5eef-4608-81af-5e5c12428b6f}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{d1bbad20-30ca-415d-a031-1fbddb9bf706}</destination>
+			<destination>{05032a3b-58b6-41ea-822a-2886f44739e0}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{5ff0d96b-e403-435f-9c62-4bb769372153}">
+	<object class="Automator" id="{d6181cff-9469-451d-8e49-fec98e9e99f9}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{dda6f28b-40a3-4af6-8a0b-f50c550babe3}</destination>
+			<destination>{17b1d06c-e64a-4dd6-abd1-50dc9348e761}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{9cb6430e-1eac-433f-b2f2-29045f8c1738}">
+	<object class="Automator" id="{d102aa1b-a16f-4258-b615-3b606b459cc8}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{58d524b7-2fdd-41b6-a3b2-d90a72f877dd}</destination>
+			<destination>{cd83c05f-024d-4435-9cf0-52bfd6790565}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{19822645-5414-44b6-ad1e-e754d8d31fe6}">
+	<object class="Automator" id="{ca1e76a1-6e51-4cc2-b508-7b1947d32138}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{38f23e6b-97e6-4bca-bd79-66f13a4e91ad}</destination>
+			<destination>{d914ac32-38c9-4ff3-929e-11aad1ff1fa6}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{1e640241-008e-43be-8648-e83a91c10036}">
+	<object class="Automator" id="{5326148b-2440-4e9c-9a80-8fa9810ab2da}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{713b0186-98b3-435d-bf05-abde51014b88}</destination>
+			<destination>{19e55f15-adb4-4e0c-9d2c-419b2db2d033}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{787d2c60-7681-48b0-a13a-5e1d2b07f44d}">
+	<object class="Automator" id="{bb53d5e9-5872-449e-945e-b2f31540b0e3}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{50a9e0ca-dae3-4035-a029-740c4d1a3f47}</destination>
+			<destination>{3494d3dd-c505-47e0-8429-eaaf72175d8e}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{e7a9543c-3ee3-43d7-9d57-6093c471f9bb}">
+	<object class="Automator" id="{0aa3960c-9a4d-4cff-b739-e0487c83bcc5}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{41238fa8-b859-4e16-a1ca-64526c84f11a}</destination>
+			<destination>{b2942d9b-3aef-4bac-bb81-223368225644}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{a6d62030-a74b-4fac-a678-5316ac0fb277}">
+	<object class="Automator" id="{f6b441be-0516-4555-80d5-c78c36fc50a1}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{b6ec771b-bbf2-4af5-8982-dcf5a9d9233d}</destination>
+			<destination>{32421555-a049-4c98-8620-9669dc39f616}</destination>
 		</relationship>
 	</object>
-	<object class="Automator" id="{3dee1207-05c3-497b-b87a-461a84484f50}">
+	<object class="Automator" id="{88f18d1a-2add-482c-a7dc-0962d42b16d4}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>value</value>
 		</property>
 		<relationship name="automationCurves">
-			<destination>{f0371ca3-1755-453c-aab2-1451b7b02df1}</destination>
+			<destination>{cdcafe12-0c80-4173-92b4-74b3384c757d}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{5eb3777a-7db3-4b38-ac59-418f36db3523}">
+	<object class="Automator" id="{d3721546-0ff5-4e3b-a3f3-f4737533fc66}">
+		<property name="nameOfPropertyBeingAutomated">
+			<value>value</value>
+		</property>
+		<relationship name="automationCurves">
+			<destination>{16c26e36-3d4a-4206-b08b-619c9d6b716f}</destination>
+		</relationship>
+	</object>
+	<object class="AutomationCurve" id="{8406cb1e-fd46-463f-a315-aee3af83b44e}">
 		<relationship name="parameter">
 			<destination>{b6cdcae9-6e43-43f4-83e7-d4d79b8bf469}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{4eacd664-ab83-41d8-ab7d-4af3a07edea0}</destination>
-			<destination>{3ac6322e-67c4-4fdc-a925-760d83fc29d8}</destination>
-			<destination>{c00f4560-76e9-4f72-b529-c0e5924d496f}</destination>
-			<destination>{abd0549c-8e2f-41ba-be42-b6f478554ffb}</destination>
-			<destination>{ab32d952-1380-4869-aa43-a99a806952c7}</destination>
-			<destination>{2c296bf9-ac4c-4cac-8276-161d9ccba75a}</destination>
-			<destination>{8277b775-7f53-4280-a926-8a6473ee0033}</destination>
-			<destination>{372365d2-559e-4901-8e23-5152513f16f4}</destination>
-			<destination>{7a7b5580-30a4-47a4-bf3d-4dc23a3356a7}</destination>
-			<destination>{2a4ba730-c8dc-430e-8820-3671e10aa3de}</destination>
-			<destination>{420752d9-f3ac-499a-89e4-ae0fa800a949}</destination>
-			<destination>{84337eed-a3c0-4826-9423-f0b489637a16}</destination>
+			<destination>{44a330f5-eac8-4f29-a49b-10f4008b950f}</destination>
+			<destination>{f9e48fff-e82f-4c9e-8c9c-11d625628bf9}</destination>
+			<destination>{4d8fece7-bc93-4195-9f2a-87eb6a113d0f}</destination>
+			<destination>{65678dda-354e-4327-9a18-5b41b6f19e38}</destination>
+			<destination>{fb89efa1-be14-405e-9d4b-8eca0297e9c2}</destination>
+			<destination>{7fa48adf-46b6-4bd2-9c7c-04c7faf86117}</destination>
+			<destination>{e4cfb229-92bc-4ffb-bbcd-bf013b244610}</destination>
+			<destination>{8cbf75f5-e67c-40d4-8560-2f41fca46a45}</destination>
+			<destination>{f726ede6-d06b-49ac-ae00-9851dde81680}</destination>
+			<destination>{d464ac45-ff32-4d58-bf53-c8c72b6a18be}</destination>
+			<destination>{521a1112-6789-4504-b0e7-6214573a5666}</destination>
+			<destination>{c6c35dc4-9f7f-4a3e-a10d-6c2c2e9b1f76}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{d1bbad20-30ca-415d-a031-1fbddb9bf706}">
+	<object class="AutomationCurve" id="{05032a3b-58b6-41ea-822a-2886f44739e0}">
 		<relationship name="parameter">
 			<destination>{8223a27d-b12e-4996-97c9-50cdb8f26505}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{4e1e1cad-7ea4-4ccc-8a08-541fa8881857}</destination>
-			<destination>{503f3881-caec-4a2d-8185-41d32516bea1}</destination>
-			<destination>{12e57ffe-6ddc-4b0b-9c6e-58e7be8ab8e7}</destination>
-			<destination>{4959688e-dd62-4e16-ad7b-4e8106c2fae2}</destination>
-			<destination>{89f21ab5-25c2-49b1-bf3e-57ea34f8b2d3}</destination>
-			<destination>{8bfef52b-b7eb-4f72-b031-a6e9bbaaf1b9}</destination>
-			<destination>{58f81021-70ba-46fd-b160-311e90814a7d}</destination>
-			<destination>{8042f274-690c-4065-ac09-16de93d8be26}</destination>
-			<destination>{fb3cc9c0-3fa8-43b3-9568-36a65f286326}</destination>
-			<destination>{151f2cc8-031b-4888-b9d9-eb4f6648c796}</destination>
+			<destination>{bbd1d56d-f2a5-4838-988f-c29d44ce9c7b}</destination>
+			<destination>{b929b9da-95b3-4115-9b12-b97f4d024269}</destination>
+			<destination>{dcad7576-d89f-40e4-ac78-44c2c5d9471b}</destination>
+			<destination>{6709773e-9665-4678-99ae-c3ed06687807}</destination>
+			<destination>{60717896-f962-4f26-8a75-4c55769993d1}</destination>
+			<destination>{6593a6bf-858b-4ae6-84fa-68bb5db5189c}</destination>
+			<destination>{e3056618-a0b6-452e-8661-946ddf672be1}</destination>
+			<destination>{470574d6-a42a-4e39-ab83-8db23f6abc45}</destination>
+			<destination>{ccf9f975-18aa-4d8a-8874-d4d073c910f3}</destination>
+			<destination>{83fd6b64-e56a-4423-8ee3-43c10d402679}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{dda6f28b-40a3-4af6-8a0b-f50c550babe3}">
+	<object class="AutomationCurve" id="{17b1d06c-e64a-4dd6-abd1-50dc9348e761}">
 		<relationship name="parameter">
 			<destination>{92ca5718-fb83-407a-914e-23eb75143dfc}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{cfe9c319-936a-4095-a77b-2c9f973c9ca6}</destination>
-			<destination>{2273d689-1e92-46bc-a4d2-a6dea03efb53}</destination>
-			<destination>{c53f382c-6972-4ecc-b819-54b425dd7426}</destination>
-			<destination>{def2f130-ad4f-49cf-a8ba-74d594b58b27}</destination>
-			<destination>{4a2b5a0f-dc72-47ad-9a8d-7aa76e398db7}</destination>
-			<destination>{22c55ea3-68cc-403a-91a4-02044cf7b02f}</destination>
-			<destination>{5a174529-ce55-4bc3-ab36-3780955d13f7}</destination>
-			<destination>{f6a4fbe3-36ab-4826-889b-c3cf07d0e287}</destination>
-			<destination>{0ed50068-fd85-45df-b66a-7a2db5dff589}</destination>
+			<destination>{4ea3ac83-7355-48b2-862b-6263ec220f41}</destination>
+			<destination>{0f46a8bd-ccb0-446c-83bd-3d078252c901}</destination>
+			<destination>{87a00d9b-7b2d-4e84-8972-75aa20d3220d}</destination>
+			<destination>{ab73486f-cbe6-4289-b688-be0d0681f69d}</destination>
+			<destination>{061ff1ea-a975-4f4e-a61d-71b08ae8574a}</destination>
+			<destination>{ccad18e5-aeaf-4c30-9123-847306901796}</destination>
+			<destination>{debf67f6-550a-43cf-bc8a-3daee85dc564}</destination>
+			<destination>{2c8d2c9b-9b78-41e4-b1de-8080f66bbf06}</destination>
+			<destination>{d45b10ee-b9c5-4790-b165-c88d7fdddf1a}</destination>
+			<destination>{fd2f367c-f0c8-4bd2-87f6-61943de2681f}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{58d524b7-2fdd-41b6-a3b2-d90a72f877dd}">
+	<object class="AutomationCurve" id="{cd83c05f-024d-4435-9cf0-52bfd6790565}">
 		<relationship name="parameter">
 			<destination>{298feb34-7c47-4e74-911d-6310f752a541}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{90402ffb-1e92-4267-b61d-f80a883998af}</destination>
-			<destination>{7bf916cb-831b-4702-bd31-058620d16d36}</destination>
-			<destination>{f723d689-fb3c-49ce-a0c3-636860e41f69}</destination>
+			<destination>{d2c2ac19-e17d-45e7-9349-bf221704caa3}</destination>
+			<destination>{919242fe-8e17-461c-864f-ddb666e59cc7}</destination>
+			<destination>{ca18de34-cede-41c3-9af8-4d0e17f16cf6}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{38f23e6b-97e6-4bca-bd79-66f13a4e91ad}">
+	<object class="AutomationCurve" id="{d914ac32-38c9-4ff3-929e-11aad1ff1fa6}">
 		<relationship name="parameter">
 			<destination>{298feb34-7c47-4e74-911d-6310f752a541}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{c11defa7-ebb6-47d1-8b8a-3edd9b132ab3}</destination>
-			<destination>{d4c936a0-9c29-4f3a-8841-dbe2767e9121}</destination>
-			<destination>{d10b0ba5-1086-48c2-a2f2-f186e800c358}</destination>
+			<destination>{d9dfd095-4aba-45f4-acd0-14324127b2ba}</destination>
+			<destination>{c619e6cb-7f9b-4a8a-adfb-e541d440cbdc}</destination>
+			<destination>{d9fc716a-b164-4e84-bdbe-febf7f116f62}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{713b0186-98b3-435d-bf05-abde51014b88}">
+	<object class="AutomationCurve" id="{19e55f15-adb4-4e0c-9d2c-419b2db2d033}">
 		<relationship name="parameter">
 			<destination>{cac8295f-36bb-421c-9bdc-8cdaa2cf09fd}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{09de29d9-8542-4c72-b427-439804efdf26}</destination>
-			<destination>{da087c23-3ebc-43b7-bac7-13d632f2103e}</destination>
-			<destination>{c17b0f19-b49f-43cc-85d5-4e7f792dede6}</destination>
-			<destination>{77866bbd-9ca7-4026-b107-62ef9ccfaf07}</destination>
-			<destination>{5c9811d5-9efe-4701-9d5f-04e8760f9f04}</destination>
+			<destination>{c0b64e16-7420-4621-bb32-d73dedeec905}</destination>
+			<destination>{f7b08d66-e026-4b06-a8dc-e278a5a30e14}</destination>
+			<destination>{da5e0781-f229-4bc3-b58f-823b06f6f8ce}</destination>
+			<destination>{1065c3a3-7a01-46c9-8f96-c2c85f165bc1}</destination>
+			<destination>{ac31e0c8-4956-49b1-acc6-495fb9773587}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{50a9e0ca-dae3-4035-a029-740c4d1a3f47}">
+	<object class="AutomationCurve" id="{3494d3dd-c505-47e0-8429-eaaf72175d8e}">
 		<relationship name="parameter">
 			<destination>{45fbb868-b3a4-452f-915f-66a1ed7c11ed}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{be7a0137-1682-4776-b684-d54106ab476e}</destination>
-			<destination>{399b6525-2775-420d-95a4-526c255e2350}</destination>
-			<destination>{8f8f6fe2-5990-40c7-8639-b64a2afeb525}</destination>
-			<destination>{2247757f-7f61-4582-bdfe-1fb2f9173664}</destination>
-			<destination>{f1b551f3-1be5-4b2a-b8dd-1bc42b2153c6}</destination>
-			<destination>{1fc38b4c-d522-4c43-a362-fb12414ed67e}</destination>
-			<destination>{01215c97-34f5-4252-91cc-8ebe3dfc1e77}</destination>
-			<destination>{caf8e641-62dd-422d-bc76-20a03eb61bb2}</destination>
-			<destination>{c5731fd9-5e11-4c40-b7e4-e2960ca051e6}</destination>
+			<destination>{70c7c2e9-d9b1-4e77-b940-500ebfc157ed}</destination>
+			<destination>{c6bd3da2-a2d5-4ee2-94ff-279918162db0}</destination>
+			<destination>{07805235-4711-40fe-b03b-7f557a9f27ae}</destination>
+			<destination>{0b1eaa4b-3e19-4bdb-b016-ac117a1984a7}</destination>
+			<destination>{919f8079-473a-4e43-8a44-5fb552eca27c}</destination>
+			<destination>{0d6d49e8-e89d-4a19-95e5-6891c53765d7}</destination>
+			<destination>{e27d8a62-8eca-44f9-9d7c-760ee83652b0}</destination>
+			<destination>{be2e5044-833c-4393-a1e2-8998c115db3f}</destination>
+			<destination>{8b59561a-346b-4952-9775-bf712ae78d96}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{41238fa8-b859-4e16-a1ca-64526c84f11a}">
+	<object class="AutomationCurve" id="{b2942d9b-3aef-4bac-bb81-223368225644}">
 		<relationship name="parameter">
 			<destination>{eac41bf9-a5ae-4694-8722-df0cfae966db}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{d735b3cf-8a08-4ab6-bb0b-4df32d66a26b}</destination>
-			<destination>{33a6cdfc-1f82-4d15-ad22-520cd8e7cfa2}</destination>
-			<destination>{0b0b399b-1570-488e-b43d-b08b1b05f790}</destination>
-			<destination>{c146c195-e304-4aea-9377-70455a9a29a9}</destination>
+			<destination>{0d715273-f179-413e-bf98-c0ec2b596eec}</destination>
+			<destination>{54877d89-7628-42e7-9cbe-2804c31aaa48}</destination>
+			<destination>{1ab93f9c-3ddd-4c23-92c2-7f3db5766b4a}</destination>
+			<destination>{86dcbe4a-9f6d-4475-b141-73b8e706733e}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{b6ec771b-bbf2-4af5-8982-dcf5a9d9233d}">
+	<object class="AutomationCurve" id="{32421555-a049-4c98-8620-9669dc39f616}">
 		<relationship name="parameter">
 			<destination>{f9c4a569-534c-4f29-b6a3-6e1eb8a357b2}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{117f842b-9609-4784-86b8-7bafe8798ebb}</destination>
-			<destination>{10d971cb-031a-44f8-b41d-a3b2226e359c}</destination>
-			<destination>{86cc2bf7-eb3c-421e-b5a5-7c4010d1efbd}</destination>
-			<destination>{368ad97e-1660-4726-9612-b15dde3e0c60}</destination>
+			<destination>{a087e133-1844-4383-af16-8854aad5c293}</destination>
+			<destination>{b2622865-b017-47b0-9a54-9f92d56ebf25}</destination>
+			<destination>{5f64b8dd-4d08-43d3-82e8-372a70ec3f19}</destination>
+			<destination>{1c8bd438-be48-4e6a-9dee-596d6e393a2b}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationCurve" id="{f0371ca3-1755-453c-aab2-1451b7b02df1}">
+	<object class="AutomationCurve" id="{cdcafe12-0c80-4173-92b4-74b3384c757d}">
 		<relationship name="parameter">
 			<destination>{bb480b90-86a4-4bd2-909e-7c2d585a1e2c}</destination>
 		</relationship>
 		<relationship name="automationPoints">
-			<destination>{f458eab0-33e4-4988-baa5-2e2048b0150f}</destination>
-			<destination>{d5dd1861-cd72-482d-9917-d0086d09e481}</destination>
+			<destination>{8275c219-2599-45c9-a344-5fd769140f0c}</destination>
+			<destination>{b4c504df-ef63-407b-b365-3000a126648f}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationPoint" id="{4eacd664-ab83-41d8-ab7d-4af3a07edea0}">
+	<object class="AutomationCurve" id="{16c26e36-3d4a-4206-b08b-619c9d6b716f}">
+		<relationship name="parameter">
+			<destination>{5c000383-1f49-4472-9229-e9242198f816}</destination>
+		</relationship>
+		<relationship name="automationPoints">
+			<destination>{ebb42b6d-47c5-4b05-b1a2-6cc6053f1604}</destination>
+			<destination>{b3b3a79d-ea6b-4ec5-94c7-3e8820604871}</destination>
+			<destination>{113a066f-c0d6-4dd7-a410-5da0fb026d87}</destination>
+		</relationship>
+	</object>
+	<object class="AutomationPoint" id="{44a330f5-eac8-4f29-a49b-10f4008b950f}">
 		<property name="position">
 			<value>0.0050000000000000001</value>
 		</property>
@@ -818,7 +865,7 @@
 			<value>0.00499999989</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{3ac6322e-67c4-4fdc-a925-760d83fc29d8}">
+	<object class="AutomationPoint" id="{f9e48fff-e82f-4c9e-8c9c-11d625628bf9}">
 		<property name="position">
 			<value>0.01</value>
 		</property>
@@ -826,7 +873,7 @@
 			<value>0.00999999978</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{c00f4560-76e9-4f72-b529-c0e5924d496f}">
+	<object class="AutomationPoint" id="{4d8fece7-bc93-4195-9f2a-87eb6a113d0f}">
 		<property name="position">
 			<value>0.02</value>
 		</property>
@@ -834,7 +881,7 @@
 			<value>0.0199999996</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{abd0549c-8e2f-41ba-be42-b6f478554ffb}">
+	<object class="AutomationPoint" id="{65678dda-354e-4327-9a18-5b41b6f19e38}">
 		<property name="position">
 			<value>0.050000000000000003</value>
 		</property>
@@ -842,7 +889,7 @@
 			<value>0.0500000007</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{ab32d952-1380-4869-aa43-a99a806952c7}">
+	<object class="AutomationPoint" id="{fb89efa1-be14-405e-9d4b-8eca0297e9c2}">
 		<property name="position">
 			<value>0.10000000000000001</value>
 		</property>
@@ -850,7 +897,7 @@
 			<value>0.100000001</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{2c296bf9-ac4c-4cac-8276-161d9ccba75a}">
+	<object class="AutomationPoint" id="{7fa48adf-46b6-4bd2-9c7c-04c7faf86117}">
 		<property name="position">
 			<value>0.20000000000000001</value>
 		</property>
@@ -858,7 +905,7 @@
 			<value>0.200000003</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{8277b775-7f53-4280-a926-8a6473ee0033}">
+	<object class="AutomationPoint" id="{e4cfb229-92bc-4ffb-bbcd-bf013b244610}">
 		<property name="position">
 			<value>0.5</value>
 		</property>
@@ -866,7 +913,7 @@
 			<value>0.5</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{372365d2-559e-4901-8e23-5152513f16f4}">
+	<object class="AutomationPoint" id="{8cbf75f5-e67c-40d4-8560-2f41fca46a45}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -874,7 +921,7 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{7a7b5580-30a4-47a4-bf3d-4dc23a3356a7}">
+	<object class="AutomationPoint" id="{f726ede6-d06b-49ac-ae00-9851dde81680}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -882,7 +929,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{2a4ba730-c8dc-430e-8820-3671e10aa3de}">
+	<object class="AutomationPoint" id="{d464ac45-ff32-4d58-bf53-c8c72b6a18be}">
 		<property name="position">
 			<value>5</value>
 		</property>
@@ -890,7 +937,7 @@
 			<value>5</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{420752d9-f3ac-499a-89e4-ae0fa800a949}">
+	<object class="AutomationPoint" id="{521a1112-6789-4504-b0e7-6214573a5666}">
 		<property name="position">
 			<value>10</value>
 		</property>
@@ -898,7 +945,7 @@
 			<value>10</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{84337eed-a3c0-4826-9423-f0b489637a16}">
+	<object class="AutomationPoint" id="{c6c35dc4-9f7f-4a3e-a10d-6c2c2e9b1f76}">
 		<property name="position">
 			<value>20</value>
 		</property>
@@ -906,7 +953,7 @@
 			<value>20</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{4e1e1cad-7ea4-4ccc-8a08-541fa8881857}">
+	<object class="AutomationPoint" id="{bbd1d56d-f2a5-4838-988f-c29d44ce9c7b}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -914,7 +961,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{503f3881-caec-4a2d-8185-41d32516bea1}">
+	<object class="AutomationPoint" id="{b929b9da-95b3-4115-9b12-b97f4d024269}">
 		<property name="position">
 			<value>0.00050000000000000001</value>
 		</property>
@@ -922,7 +969,7 @@
 			<value>0.000500000024</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{12e57ffe-6ddc-4b0b-9c6e-58e7be8ab8e7}">
+	<object class="AutomationPoint" id="{dcad7576-d89f-40e4-ac78-44c2c5d9471b}">
 		<property name="position">
 			<value>0.001</value>
 		</property>
@@ -930,7 +977,7 @@
 			<value>0.00100000005</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{4959688e-dd62-4e16-ad7b-4e8106c2fae2}">
+	<object class="AutomationPoint" id="{6709773e-9665-4678-99ae-c3ed06687807}">
 		<property name="position">
 			<value>0.002</value>
 		</property>
@@ -938,7 +985,7 @@
 			<value>0.00200000009</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{89f21ab5-25c2-49b1-bf3e-57ea34f8b2d3}">
+	<object class="AutomationPoint" id="{60717896-f962-4f26-8a75-4c55769993d1}">
 		<property name="position">
 			<value>0.0050000000000000001</value>
 		</property>
@@ -946,7 +993,7 @@
 			<value>0.00499999989</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{8bfef52b-b7eb-4f72-b031-a6e9bbaaf1b9}">
+	<object class="AutomationPoint" id="{6593a6bf-858b-4ae6-84fa-68bb5db5189c}">
 		<property name="position">
 			<value>0.01</value>
 		</property>
@@ -954,7 +1001,7 @@
 			<value>0.00999999978</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{58f81021-70ba-46fd-b160-311e90814a7d}">
+	<object class="AutomationPoint" id="{e3056618-a0b6-452e-8661-946ddf672be1}">
 		<property name="position">
 			<value>0.02</value>
 		</property>
@@ -962,7 +1009,7 @@
 			<value>0.0199999996</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{8042f274-690c-4065-ac09-16de93d8be26}">
+	<object class="AutomationPoint" id="{470574d6-a42a-4e39-ab83-8db23f6abc45}">
 		<property name="position">
 			<value>0.050000000000000003</value>
 		</property>
@@ -970,7 +1017,7 @@
 			<value>0.0500000007</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{fb3cc9c0-3fa8-43b3-9568-36a65f286326}">
+	<object class="AutomationPoint" id="{ccf9f975-18aa-4d8a-8874-d4d073c910f3}">
 		<property name="position">
 			<value>0.10000000000000001</value>
 		</property>
@@ -978,7 +1025,7 @@
 			<value>0.100000001</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{151f2cc8-031b-4888-b9d9-eb4f6648c796}">
+	<object class="AutomationPoint" id="{83fd6b64-e56a-4423-8ee3-43c10d402679}">
 		<property name="position">
 			<value>0.29999999999999999</value>
 		</property>
@@ -986,7 +1033,7 @@
 			<value>0.300000012</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{cfe9c319-936a-4095-a77b-2c9f973c9ca6}">
+	<object class="AutomationPoint" id="{4ea3ac83-7355-48b2-862b-6263ec220f41}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -994,7 +1041,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{2273d689-1e92-46bc-a4d2-a6dea03efb53}">
+	<object class="AutomationPoint" id="{0f46a8bd-ccb0-446c-83bd-3d078252c901}">
 		<property name="position">
 			<value>0.050000000000000003</value>
 		</property>
@@ -1002,7 +1049,7 @@
 			<value>0.0500000007</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{c53f382c-6972-4ecc-b819-54b425dd7426}">
+	<object class="AutomationPoint" id="{87a00d9b-7b2d-4e84-8972-75aa20d3220d}">
 		<property name="position">
 			<value>0.10000000000000001</value>
 		</property>
@@ -1010,7 +1057,7 @@
 			<value>0.100000001</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{def2f130-ad4f-49cf-a8ba-74d594b58b27}">
+	<object class="AutomationPoint" id="{ab73486f-cbe6-4289-b688-be0d0681f69d}">
 		<property name="position">
 			<value>0.25</value>
 		</property>
@@ -1018,7 +1065,7 @@
 			<value>0.25</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{4a2b5a0f-dc72-47ad-9a8d-7aa76e398db7}">
+	<object class="AutomationPoint" id="{061ff1ea-a975-4f4e-a61d-71b08ae8574a}">
 		<property name="position">
 			<value>0.5</value>
 		</property>
@@ -1026,7 +1073,7 @@
 			<value>0.5</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{22c55ea3-68cc-403a-91a4-02044cf7b02f}">
+	<object class="AutomationPoint" id="{ccad18e5-aeaf-4c30-9123-847306901796}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1034,7 +1081,7 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{5a174529-ce55-4bc3-ab36-3780955d13f7}">
+	<object class="AutomationPoint" id="{debf67f6-550a-43cf-bc8a-3daee85dc564}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1042,7 +1089,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{f6a4fbe3-36ab-4826-889b-c3cf07d0e287}">
+	<object class="AutomationPoint" id="{2c8d2c9b-9b78-41e4-b1de-8080f66bbf06}">
 		<property name="position">
 			<value>5</value>
 		</property>
@@ -1050,7 +1097,7 @@
 			<value>5</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{0ed50068-fd85-45df-b66a-7a2db5dff589}">
+	<object class="AutomationPoint" id="{d45b10ee-b9c5-4790-b165-c88d7fdddf1a}">
 		<property name="position">
 			<value>10</value>
 		</property>
@@ -1058,7 +1105,15 @@
 			<value>10</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{90402ffb-1e92-4267-b61d-f80a883998af}">
+	<object class="AutomationPoint" id="{fd2f367c-f0c8-4bd2-87f6-61943de2681f}">
+		<property name="position">
+			<value>20</value>
+		</property>
+		<property name="value">
+			<value>20</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{d2c2ac19-e17d-45e7-9349-bf221704caa3}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1066,7 +1121,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{7bf916cb-831b-4702-bd31-058620d16d36}">
+	<object class="AutomationPoint" id="{919242fe-8e17-461c-864f-ddb666e59cc7}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1074,7 +1129,7 @@
 			<value>35</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{f723d689-fb3c-49ce-a0c3-636860e41f69}">
+	<object class="AutomationPoint" id="{ca18de34-cede-41c3-9af8-4d0e17f16cf6}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1082,7 +1137,7 @@
 			<value>20</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{c11defa7-ebb6-47d1-8b8a-3edd9b132ab3}">
+	<object class="AutomationPoint" id="{d9dfd095-4aba-45f4-acd0-14324127b2ba}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1090,7 +1145,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{d4c936a0-9c29-4f3a-8841-dbe2767e9121}">
+	<object class="AutomationPoint" id="{c619e6cb-7f9b-4a8a-adfb-e541d440cbdc}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1098,7 +1153,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{d10b0ba5-1086-48c2-a2f2-f186e800c358}">
+	<object class="AutomationPoint" id="{d9fc716a-b164-4e84-bdbe-febf7f116f62}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1106,7 +1161,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{09de29d9-8542-4c72-b427-439804efdf26}">
+	<object class="AutomationPoint" id="{c0b64e16-7420-4621-bb32-d73dedeec905}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1114,7 +1169,7 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{da087c23-3ebc-43b7-bac7-13d632f2103e}">
+	<object class="AutomationPoint" id="{f7b08d66-e026-4b06-a8dc-e278a5a30e14}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1122,7 +1177,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{c17b0f19-b49f-43cc-85d5-4e7f792dede6}">
+	<object class="AutomationPoint" id="{da5e0781-f229-4bc3-b58f-823b06f6f8ce}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1130,7 +1185,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{77866bbd-9ca7-4026-b107-62ef9ccfaf07}">
+	<object class="AutomationPoint" id="{1065c3a3-7a01-46c9-8f96-c2c85f165bc1}">
 		<property name="position">
 			<value>3</value>
 		</property>
@@ -1138,7 +1193,7 @@
 			<value>4</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{5c9811d5-9efe-4701-9d5f-04e8760f9f04}">
+	<object class="AutomationPoint" id="{ac31e0c8-4956-49b1-acc6-495fb9773587}">
 		<property name="position">
 			<value>4</value>
 		</property>
@@ -1146,7 +1201,7 @@
 			<value>5</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{be7a0137-1682-4776-b684-d54106ab476e}">
+	<object class="AutomationPoint" id="{70c7c2e9-d9b1-4e77-b940-500ebfc157ed}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1154,7 +1209,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{399b6525-2775-420d-95a4-526c255e2350}">
+	<object class="AutomationPoint" id="{c6bd3da2-a2d5-4ee2-94ff-279918162db0}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1162,7 +1217,7 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{8f8f6fe2-5990-40c7-8639-b64a2afeb525}">
+	<object class="AutomationPoint" id="{07805235-4711-40fe-b03b-7f557a9f27ae}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1170,7 +1225,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{2247757f-7f61-4582-bdfe-1fb2f9173664}">
+	<object class="AutomationPoint" id="{0b1eaa4b-3e19-4bdb-b016-ac117a1984a7}">
 		<property name="position">
 			<value>3</value>
 		</property>
@@ -1178,7 +1233,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{f1b551f3-1be5-4b2a-b8dd-1bc42b2153c6}">
+	<object class="AutomationPoint" id="{919f8079-473a-4e43-8a44-5fb552eca27c}">
 		<property name="position">
 			<value>4</value>
 		</property>
@@ -1186,7 +1241,7 @@
 			<value>4</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{1fc38b4c-d522-4c43-a362-fb12414ed67e}">
+	<object class="AutomationPoint" id="{0d6d49e8-e89d-4a19-95e5-6891c53765d7}">
 		<property name="position">
 			<value>5</value>
 		</property>
@@ -1194,7 +1249,7 @@
 			<value>5</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{01215c97-34f5-4252-91cc-8ebe3dfc1e77}">
+	<object class="AutomationPoint" id="{e27d8a62-8eca-44f9-9d7c-760ee83652b0}">
 		<property name="position">
 			<value>6</value>
 		</property>
@@ -1202,7 +1257,7 @@
 			<value>6</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{caf8e641-62dd-422d-bc76-20a03eb61bb2}">
+	<object class="AutomationPoint" id="{be2e5044-833c-4393-a1e2-8998c115db3f}">
 		<property name="position">
 			<value>7</value>
 		</property>
@@ -1210,7 +1265,7 @@
 			<value>7</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{c5731fd9-5e11-4c40-b7e4-e2960ca051e6}">
+	<object class="AutomationPoint" id="{8b59561a-346b-4952-9775-bf712ae78d96}">
 		<property name="position">
 			<value>8</value>
 		</property>
@@ -1218,7 +1273,7 @@
 			<value>8</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{d735b3cf-8a08-4ab6-bb0b-4df32d66a26b}">
+	<object class="AutomationPoint" id="{0d715273-f179-413e-bf98-c0ec2b596eec}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1226,7 +1281,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{33a6cdfc-1f82-4d15-ad22-520cd8e7cfa2}">
+	<object class="AutomationPoint" id="{54877d89-7628-42e7-9cbe-2804c31aaa48}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1234,7 +1289,7 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{0b0b399b-1570-488e-b43d-b08b1b05f790}">
+	<object class="AutomationPoint" id="{1ab93f9c-3ddd-4c23-92c2-7f3db5766b4a}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1242,7 +1297,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{c146c195-e304-4aea-9377-70455a9a29a9}">
+	<object class="AutomationPoint" id="{86dcbe4a-9f6d-4475-b141-73b8e706733e}">
 		<property name="position">
 			<value>3</value>
 		</property>
@@ -1250,7 +1305,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{117f842b-9609-4784-86b8-7bafe8798ebb}">
+	<object class="AutomationPoint" id="{a087e133-1844-4383-af16-8854aad5c293}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1258,7 +1313,7 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{10d971cb-031a-44f8-b41d-a3b2226e359c}">
+	<object class="AutomationPoint" id="{b2622865-b017-47b0-9a54-9f92d56ebf25}">
 		<property name="position">
 			<value>1</value>
 		</property>
@@ -1266,7 +1321,7 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{86cc2bf7-eb3c-421e-b5a5-7c4010d1efbd}">
+	<object class="AutomationPoint" id="{5f64b8dd-4d08-43d3-82e8-372a70ec3f19}">
 		<property name="position">
 			<value>2</value>
 		</property>
@@ -1274,7 +1329,7 @@
 			<value>2</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{368ad97e-1660-4726-9612-b15dde3e0c60}">
+	<object class="AutomationPoint" id="{1c8bd438-be48-4e6a-9dee-596d6e393a2b}">
 		<property name="position">
 			<value>3</value>
 		</property>
@@ -1282,7 +1337,7 @@
 			<value>3</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{f458eab0-33e4-4988-baa5-2e2048b0150f}">
+	<object class="AutomationPoint" id="{8275c219-2599-45c9-a344-5fd769140f0c}">
 		<property name="position">
 			<value>0</value>
 		</property>
@@ -1290,12 +1345,36 @@
 			<value>0</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{d5dd1861-cd72-482d-9917-d0086d09e481}">
+	<object class="AutomationPoint" id="{b4c504df-ef63-407b-b365-3000a126648f}">
 		<property name="position">
 			<value>1</value>
 		</property>
 		<property name="value">
 			<value>1</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{ebb42b6d-47c5-4b05-b1a2-6cc6053f1604}">
+		<property name="position">
+			<value>0</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{b3b3a79d-ea6b-4ec5-94c7-3e8820604871}">
+		<property name="position">
+			<value>1</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{113a066f-c0d6-4dd7-a410-5da0fb026d87}">
+		<property name="position">
+			<value>2</value>
+		</property>
+		<property name="value">
+			<value>2</value>
 		</property>
 	</object>
 </objects>

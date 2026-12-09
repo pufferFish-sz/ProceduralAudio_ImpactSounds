@@ -56,11 +56,11 @@ BodyDesc desc(Shape s, const char* mat, double size, double thick, Mount m,
 }
 
 const std::map<std::string, BodyDesc>& surfaces() {
-    const Mount B = Mount::BuiltIn;
+    const Mount B = Mount::BuiltIn, R = Mount::Resting;   // boards lie on a table / the floor
     static const std::map<std::string, BodyDesc> s = {
-        {"Bamboo", desc(Shape::Panel, "wood", 17.6 * kIn, 0.017, B)},          // 17.6" board, 1.7 cm
-        {"Glass", desc(Shape::Panel, "glass", 16 * kIn, 0.005, B)},            // 16 x 12" board, 5 mm
-        {"Metal", desc(Shape::Panel, "metal", 12 * kIn, 0.25 * kIn, B)},       // 12 x 12 x 1/4" A36
+        {"Bamboo", desc(Shape::Panel, "wood", 17.6 * kIn, 0.017, R)},          // 17.6" board, 1.7 cm
+        {"Glass", desc(Shape::Panel, "glass", 16 * kIn, 0.005, R)},            // 16 x 12" board, 5 mm
+        {"Metal", desc(Shape::Panel, "metal", 12 * kIn, 0.25 * kIn, R)},       // 12 x 12 x 1/4" A36
         {"Bumped Foam", desc(Shape::Panel, "wood", 2.4, 0.0, B, Finish::Foam)},  // EVA tiles on the floor
     };
     return s;

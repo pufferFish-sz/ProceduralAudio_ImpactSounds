@@ -19,6 +19,20 @@ constexpr double kRestLoss = 0.10;    // resting on a face (scenes/drag.CONTACT_
 // contact touches them at a face, and a slid brick rings with Q ~ 150-250
 // (brick_small.wav: peaks ~23 Hz wide at 3.6-15 kHz). Fit; plates keep kRestLoss.
 constexpr double kBlockRestLoss = 0.002;
+// A panel RESTING on a support (a cutting board on a table, a plate on the
+// floor) lies on a thin springy, lossy layer (air film + contact). Two
+// effects, fitted to the drop recordings (proto/analysis/drop_grid.py):
+//  - the layer damps every mode at the same rate c / (2 rho h): low modes die
+//    in a few cycles, high ones ring on. The recorded decay rates of the
+//    glass, bamboo and steel boards all give c ~ 2000-3000 N s/m^3 once each
+//    board's rho h is accounted for;
+//  - the whole board bounces on it: one rigid mode at sqrt(k_b / rho h) / 2 pi
+//    with the board's full mass (the recordings' body below the first bending
+//    mode, which a fixed board cannot make). k_b by a sweep (1e8: 220-480 Hz).
+// A stiffness that also lifts the bending modes (Winkler, f -> sqrt(f^2 +
+// f_w^2)) was tried and made every measure worse: it rings as a cluster.
+constexpr double kSupportDamping = 2500.0;   // N s/m^3
+constexpr double kSupportBounce = 1e8;       // N/m^3
 
 double clamp01(double x) { return std::min(1.0, std::max(0.0, x)); }
 
@@ -78,7 +92,8 @@ void apply_mount(Body& b, const BodyDesc& d) {
             b.fixed = true;                                    // the support carries it
             if (is_solid_block(d)) add_contact_damping(b, kBlockRestLoss);
             else if (d.shape == Shape::Box) add_box_contact(b);
-            else add_contact_damping(b, kRestLoss);
+            else if (d.shape != Shape::Panel) add_contact_damping(b, kRestLoss);
+            // a resting Panel: its support is the foundation in make_body
             break;
         case Mount::BuiltIn:
             b.fixed = true;
@@ -126,7 +141,9 @@ const double kContentsLoss = 0.3;
 
 const char* texture_of(const BodyDesc& d) {
     switch (floor_finish(d)) {
-        case Finish::Polished: return "varnished-wood-floor";   // 1.5 um, smooth coat
+        case Finish::Polished:   // 1.5 um, smooth coat: boards, or a slab without joints
+            return d.material == "concrete" || d.material == "stone" ? "polished-concrete"
+                                                                     : "varnished-wood-floor";
         case Finish::Tiled: return "tile-floor";
         case Finish::Carpeted: return "rug";
         case Finish::Foam: return "foam-mat";
@@ -318,6 +335,15 @@ Body make_body(const BodyDesc& d) {
             const double a = size, bb = 0.5 * size;
             const double loss = d.mount == Mount::BuiltIn ? installed_loss(mat) : assembled_loss(mat);
             b.modes = plate_ss_modes(a, bb, h, mat, loss, x, y, plate_mode_fmax(a, bb, h, mat), &M);
+            if (d.mount == Mount::Resting) {   // lying on a support (see kSupportDamping)
+                const double rho_s = mat.rho * h;
+                const double sig = kSupportDamping / (2.0 * rho_s);
+                const double fb = std::sqrt(kSupportBounce / rho_s) / (2.0 * kPi);
+                b.modes.insert(b.modes.begin(), Mode{fb, material_damping(fb, loss), 1.0, M});
+                // the layer's damping, capped at Q = 1 (decay = pi f): the few-Hz
+                // modes of a large light panel would be overdamped, a thud, not a ring
+                for (Mode& m : b.modes) m.decay = std::min(m.decay + sig, kPi * m.freq);
+            }
             b.mass = M;
             b.mat = mat;
             b.area = a * bb;

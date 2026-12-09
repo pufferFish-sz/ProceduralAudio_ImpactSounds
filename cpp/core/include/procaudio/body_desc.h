@@ -51,6 +51,10 @@ struct BodyDesc {
     Mount mount = Mount::Free;
     double hit = 0.3;
     Finish finish = Finish::Bare;
+    // Surfaces only (the target): which roughness its slides read
+    // (surface_spec(name, set)): 0 Tuned presets, 1 Measured, 2 Measured with
+    // the slide level matched to Tuned (kMatchedSlideGain). For A/B listening.
+    int surface_set = 0;
     // Box: a hollow box (thickness = wall), or a SOLID BLOCK (block_body) when
     // it is stone or concrete, or its walls would meet (thickness >= size / 3).
     // A block is size x size/2 x height; height = thickness (default size / 3

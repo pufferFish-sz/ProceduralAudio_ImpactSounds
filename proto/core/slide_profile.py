@@ -115,6 +115,15 @@ SURFACE_PROFILES = {
                           reson_share=0.3, features=None,
                           note="broom-finish concrete: rough, aggregate "
                                "texture ~4 mm"),
+    # an indoor floor: concrete (or stone) ground flat and sealed -- the slab's
+    # aggregate texture at the smoothness of a varnish coat, no joints
+    "polished-concrete": dict(h_rms=1.5e-6, gamma=2.4, k_r=250.0, q=1.5,
+                              reson_share=0.1, features=None,
+                              grit=dict(per_m=15.0, height=15e-6, sigma=0.8,
+                                        width=0.4e-3),
+                              note="polished concrete or stone: ground flat "
+                                   "and sealed, no joints, a little household "
+                                   "grit"),
     "steel-plate-floor": dict(h_rms=1.5e-6, gamma=2.8, k_r=1500.0, q=4.0,
                               reson_share=0.3,
                               features=dict(period=0.025, width=5e-3,

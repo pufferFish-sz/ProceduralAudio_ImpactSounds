@@ -219,7 +219,8 @@ var ProcAudio = (function () {
     // v2.5 game control: float parameters that override the dropdowns (-1 = off),
     // so automation / game parameters can set them. [name, maximum]
     var GAME_PARAMS = [["Game Motion", 3], ["Game Target", 5], ["Game Tgt Mat", 8],
-                       ["Game Tgt Finish", 3], ["Game Tgt Mount", 3], ["Game Obj Mount", 3]];
+                       ["Game Tgt Finish", 4], ["Game Tgt Mount", 3], ["Game Obj Mount", 3],
+                       ["Surface Data", 2, 0]];   // v2.6: [name, maximum, value (default -1)]
 
     function addGameParameters(sound) {
         var have = params(sound), added = false;
@@ -227,8 +228,9 @@ var ProcAudio = (function () {
             if (have[g[0]] !== undefined) return;
             var p = studio.project.create("FloatPluginParameter");
             p.name = g[0];
-            p.value = -1;
-            p.curve = "{(0.000000,-1.000000)(1.000000," + g[1].toFixed(6) + ")}";
+            var lo = g.length > 2 ? g[2] : -1;
+            p.value = lo;
+            p.curve = "{(0.000000," + lo.toFixed(6) + ")(1.000000," + g[1].toFixed(6) + ")}";
             sound.plugin.relationships.pluginParameters.add(p);
             added = true;
         });

@@ -73,6 +73,12 @@ RollParams roll_params(const Body& body, const Body& flr) {
     return p;
 }
 
+// Slide output gain of surface_set 2: the Measured set scaled so that the
+// median slide of the Unity demo is as loud as with the Tuned set. render
+// demo_levels 48000 0 / 1 (2026-12-04): over 128 slides, Measured (out_gain 1)
+// is a median 20.9 dB above Tuned (out_gain 0.127), so 0.127 x 10^(-3.0/20).
+constexpr double kMatchedSlideGain = 0.0907;
+
 SlideParams slide_params(const Body& body, const Body& flr) {
     SlideParams p;
     p.N0 = body.mass * kG;
@@ -332,7 +338,7 @@ double slider_roughness(const std::string& m) {
 //  3. "A little grit" is per metre of floor, not per contact track: the
 //     tracks under one face share it. Polished and tiled floors are clean.
 SurfaceSpec slide_surface(const BodyDesc& od, const Body& o, const BodyDesc& td, int n_tracks) {
-    SurfaceSpec s = surface_spec(texture_of(td));
+    SurfaceSpec s = surface_spec(texture_of(td), td.surface_set);
     const double hs = slider_roughness(contact_material(od));
     const double h2 = s.h_rms * s.h_rms + hs * hs;
     if (h2 > 0.0) {
@@ -366,7 +372,8 @@ std::string slide_key(const BodyDesc& od, const BodyDesc& td) {
                   od.shape == Shape::Stick ? od.thickness : 0.0,
                   slider_roughness(contact_material(od)));
     return std::string("dslide|") + texture_of(td) + "|" + buf + "|" +
-           std::to_string(static_cast<int>(floor_finish(td)));
+           std::to_string(static_cast<int>(floor_finish(td))) +
+           (td.surface_set > 0 ? "|measured" : "");   // sets 1 and 2 share tables
 }
 
 // A ball free to turn rolls and never slides (check_action): no slide tables.
@@ -404,6 +411,10 @@ void build_desc(const BodyDesc& od, const BodyDesc& td, double fs, bool motion,
         });
     }
     SlideParams sp = slide_params(b.o, b.t);
+    // Measured roughness (A/B): no output trim (1), or the trim that brings the
+    // demo's median slide back to the Tuned level (2)
+    if (td.surface_set == 1) sp.out_gain = 1.0;
+    if (td.surface_set >= 2) sp.out_gain = kMatchedSlideGain;
     std::vector<SplinePtr> st;
     const bool slides = motion && needs_slide(od);
     if (slides) {

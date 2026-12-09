@@ -56,6 +56,7 @@ var OBJECTS = [
 var EVENT_FOLDER = "Objects";
 var PRESET_FOLDER = "ProcAudio Contact";
 var BANK = "Impacts";
+var SPATIAL_MIN = 1, SPATIAL_MAX = 20;   // m: inverse rolloff (see makeEvent)
 var RING_MS = 2500;            // AHDSR release: an impact rings out at most this long
                                // after its region; a stopped roll / slide fades with it
 
@@ -63,7 +64,7 @@ var ENUM = studio.project.parameterType.UserEnumeration;
 var USER = studio.project.parameterType.User;
 var PRESETS = [
     { name: "Motion", type: ENUM, min: 0, max: 2, enumerationLabels: ["Impact", "Roll", "Slide"] },
-    { name: "Speed", type: USER, min: 0, max: 10, initial: 0 },
+    { name: "Speed", type: USER, min: 0, max: 20, initial: 0 },   // m/s (plug-in v2.7: to 20)
     { name: "Held", type: ENUM, min: 0, max: 1, enumerationLabels: ["Free", "Held"] },
     { name: "Target Shape", type: ENUM, min: 0, max: 4, enumerationLabels: ["Ball", "Stick", "Box", "Panel", "Ground"], initial: 4 },
     { name: "Target Material", type: ENUM, min: 0, max: 8,
@@ -72,6 +73,9 @@ var PRESETS = [
     { name: "Target Mount", type: ENUM, min: 0, max: 3, enumerationLabels: ["Free", "Held", "Resting", "Built-in"], initial: 3 },
     { name: "Target Size", type: USER, min: 0.005, max: 20, initial: 4 },
     { name: "Target Thickness", type: USER, min: 0, max: 0.3, initial: 0 },
+    // A/B listening (plug-in v2.6): which roughness the target's slides read
+    { name: "Surface Data", type: ENUM, min: 0, max: 2,
+      enumerationLabels: ["Tuned", "Measured", "Measured matched"], initial: 0 },
 ];
 
 // How Studio evaluates automation (measured with a traced plug-in):
@@ -93,7 +97,7 @@ function labelPoints(n, f) {   // labels 0 .. n - 1 -> plug-in value f(label)
 function same(i) { return i; }
 var SIZE_VALS = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
 var THICK_VALS = [0, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.3];
-var SPEED_VALS = [0, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10];
+var SPEED_VALS = [0, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20];   // = g_speed_vals in procaudio_fmod.cpp
 
 // plug-in parameter <- preset, as automation points (preset value, plug-in value).
 // Studio applies automation to FLOAT plug-in parameters only: the dropdowns
@@ -110,6 +114,7 @@ var AUTOMATION = [
     ["Tgt Thickness", "Target Thickness", dialPoints(THICK_VALS)],
     ["Speed", "Speed", dialPoints(SPEED_VALS)],
     ["Level", "Motion", labelPoints(3, function (i) { return [0, 35, 20][i]; })],
+    ["Surface Data", "Surface Data", labelPoints(3, same)],
 ];
 
 var LOG = [];
@@ -120,7 +125,8 @@ function log(m) { LOG.push(String(m)); }
 // their placed instances"). Add what is missing to every ProcAudio instrument,
 // as the ProcAudio Studio menu script does when a project opens.
 var GAME_PARAMS = [["Game Motion", 3], ["Game Target", 5], ["Game Tgt Mat", 8],
-                   ["Game Tgt Finish", 3], ["Game Tgt Mount", 3], ["Game Obj Mount", 3]];
+                   ["Game Tgt Finish", 4], ["Game Tgt Mount", 3], ["Game Obj Mount", 3],
+                   ["Surface Data", 2, 0]];   // v2.6: [name, maximum, value (default -1)]
 function upgradeInstruments() {
     var n = 0;
     studio.project.model.PluginSound.findInstances().forEach(function (snd) {
@@ -130,8 +136,9 @@ function upgradeInstruments() {
             if (have[g[0]] !== undefined) return;
             var p = studio.project.create("FloatPluginParameter");
             p.name = g[0];
-            p.value = -1;
-            p.curve = "{(0.000000,-1.000000)(1.000000," + g[1].toFixed(6) + ")}";
+            var lo = g.length > 2 ? g[2] : -1;
+            p.value = lo;
+            p.curve = "{(0.000000," + lo.toFixed(6) + ")(1.000000," + g[1].toFixed(6) + ")}";
             snd.plugin.relationships.pluginParameters.add(p);
             added = true;
         });
@@ -171,6 +178,9 @@ function ensurePresets() {
             gp.presetOwner.folder = folder;
             log("preset created: " + def.name);
         }
+        // an existing preset keeps its GUID; its range follows the definition
+        gp.minimum = def.min;
+        gp.maximum = def.max;
         if (def.initial !== undefined) gp.initialValue = def.initial;
         out[def.name] = gp;
     });
@@ -200,6 +210,17 @@ function makeEvent(obj, folder, bank, presets) {
         ev.folder = folder;
     }
     if (ev.banks.indexOf(bank) < 0) ev.relationships.banks.add(bank);
+    // Distance: inverse (1/r, -6 dB per doubling) from 1 m, where the plug-in is
+    // calibrated (Pa at 1 m), to 20 m. Studio's default, Linear Squared, barely
+    // attenuates at room distances (-2 dB at 3 m) and then falls off fast toward
+    // 20 m: a roll stayed loud as it rolled away, then dropped all at once.
+    ev.masterTrack.mixerGroup.effectChain.effects.forEach(function (e) {
+        if (!e.isOfType("SpatialiserEffect")) return;
+        e.distanceRolloffType = studio.project.distanceRolloffType.Inverse;
+        e.overrideRange = true;
+        e.minimumDistance = SPATIAL_MIN;
+        e.maximumDistance = SPATIAL_MAX;
+    });
     Object.keys(presets).forEach(function (k) { ev.addGameParameter(presets[k]); });
 
     var track = ev.addGroupTrack("Contact");
@@ -239,7 +260,7 @@ function makeEvent(obj, folder, bank, presets) {
     if (p["Fit Length"]) p["Fit Length"].value = 0;
 
     AUTOMATION.forEach(function (a) {
-        if (!p[a[0]]) throw new Error("plug-in parameter '" + a[0] + "' missing: FMOD Studio needs procaudio_fmod v2.5+");
+        if (!p[a[0]]) throw new Error("plug-in parameter '" + a[0] + "' missing: FMOD Studio needs procaudio_fmod v2.6+");
         var curve = p[a[0]].addAutomator("value").addAutomationCurve(presets[a[1]]);
         a[2].forEach(function (pt) { curve.addAutomationPoint(pt[0], pt[1]); });
     });

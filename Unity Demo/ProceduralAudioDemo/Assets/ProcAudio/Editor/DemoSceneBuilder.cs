@@ -72,7 +72,8 @@ namespace ProcAudio.EditorTools
             walls.SetParent(room);
             var wallSurf = walls.gameObject.AddComponent<SoundBody>();
             wallSurf.displayName = "Concrete wall";
-            wallSurf.description = BodyDescription.Make(PaShape.Ground, PaMaterial.Concrete, 4f, PaMount.BuiltIn);
+            wallSurf.description = BodyDescription.Make(PaShape.Ground, PaMaterial.Concrete, 4f, PaMount.BuiltIn,
+                                                        PaFinish.Bare, 0.3f);   // as the concrete floor
             var wallMat = Mat("Wall", new Color(0.82f, 0.8f, 0.76f), 0.1f);
             Box("Wall N", walls, new Vector3(0f, 1.5f, 6.1f), new Vector3(16.4f, 3f, 0.2f), wallMat);
             Box("Wall S", walls, new Vector3(0f, 1.5f, -6.1f), new Vector3(16.4f, 3f, 0.2f), wallMat);

@@ -51,6 +51,13 @@ const SurfaceSpec& surface_spec(const std::string& name) {
         rug.l_corr = 3e-3;
         mk("concrete-slab", 60e-6, 2.4, 250.0, 1.5, 0.3,
            "broom-finish concrete: rough, aggregate texture ~4 mm");
+        // An indoor floor: concrete (or stone) ground flat and sealed. The
+        // aggregate texture of the slab, at the smoothness of a varnish coat;
+        // no joints, a little household grit (as the other indoor floors).
+        auto& pol = mk("polished-concrete", 1.5e-6, 2.4, 250.0, 1.5, 0.1,
+                       "polished concrete or stone: ground flat and sealed, no "
+                       "joints, a little household grit");
+        grit(pol, 15.0);
         // Recorded boards (audio recordings/processed/Sliding, 2026-11):
         // a bamboo cutting board, a glass cutting board, a 1/4" hot-rolled
         // steel plate. Roughness values are plausibility presets; the slide
@@ -71,6 +78,41 @@ const SurfaceSpec& surface_spec(const std::string& name) {
         return m;
     }();
     return table.at(name);
+}
+
+// Measured roughness (surface_set >= 1). Only h_rms changes: it is scaled so
+// that R_a of the profile after an ISO 16610-21 Gaussian filter with a 0.8 mm
+// cut-off (R_a = R_q / 1.25) matches published values (paper, Sec. 3.8 and
+// Table 2; the computation is ra_band.py, 2026-11-29 / 12-04):
+//   wood-floor, wood-board   R_a 3.2 um: oak / beech floors sanded and oiled,
+//                            2.2-4.7 um, 0.8 mm cut-off (Miklecic 2021)
+//   varnished-wood-floor     R_a 0.35 um: polyurethane-coated floors, 0.3-0.4
+//   tile-floor               R_a 1.9 um: mean of 23 porcelain floors (Randolph 2024)
+//   steel-plate(-floor)      R_a 1.25 um: hot-rolled strip, pickled, 0.88-1.78
+//                            (Chang 2013)
+// Glass already matches (nm); concrete, rug and foam have no measurement and
+// keep their presets.
+const SurfaceSpec& surface_spec(const std::string& name, int set) {
+    if (set <= 0) return surface_spec(name);
+    static const std::map<std::string, SurfaceSpec> table = [] {
+        std::map<std::string, SurfaceSpec> m;
+        auto put = [&](const char* n, double h) {
+            SurfaceSpec s = surface_spec(n);
+            s.h_rms = h;
+            s.note += " [measured R_a]";
+            m[n] = s;
+        };
+        put("wood-floor", 31.3e-6);              // preset 6 um  (x5.2)
+        put("varnished-wood-floor", 7.28e-6);    // preset 1.5   (x4.9)
+        put("varnished-wood-floor-tight", 7.28e-6);
+        put("tile-floor", 9.59e-6);              // preset 0.5   (x19)
+        put("steel-plate-floor", 4.49e-6);       // preset 1.5   (x3.0)
+        put("wood-board", 40.1e-6);              // preset 4     (x10)
+        put("steel-plate", 7.51e-6);             // preset 3     (x2.5)
+        return m;
+    }();
+    auto it = table.find(name);
+    return it != table.end() ? it->second : surface_spec(name);
 }
 
 // real signal from a one-sided amplitude spectrum with random phases

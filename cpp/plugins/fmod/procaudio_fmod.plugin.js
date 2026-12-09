@@ -71,6 +71,7 @@ studio.plugins.registerPluginDescription("ProcAudio Contact", {
         "Render": { displayName: "Render", enumeration: ["Both", "Object only", "Target only"] },
         "Level": { displayName: "Level" },
         "Fit Length": { displayName: "Fit length" },
+        "Surface Data": { displayName: "Surface data" },
     },
     // deck context menu. The physics spans ~75 dB (impacts ~130 dB SPL,
     // rolling / sliding 50-75 dB), so continuous motions start from a raised

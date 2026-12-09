@@ -13,6 +13,8 @@ board, board re the polished floor with the same object.
 Run (from the repo root, after building cpp/build):
     python -m proto.analysis.slide_grid            # render + score
     python -m proto.analysis.slide_grid --no-render  # score existing renders
+    python -m proto.analysis.slide_grid --surface-set 1   # measured roughness,
+                                                     # into proto/renders/slide_grid_measured
 """
 from __future__ import annotations
 
@@ -173,14 +175,19 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--no-render", action="store_true", help="score existing renders")
     ap.add_argument("--tag", default="", help="label written into the scorecard")
+    ap.add_argument("--surface-set", type=int, default=0,
+                    help="boards' roughness: 0 tuned presets, 1 measured (renders go to slide_grid_measured)")
     a = ap.parse_args(argv)
+    global OUT_DIR
+    if a.surface_set:
+        OUT_DIR = ROOT / "proto" / "renders" / "slide_grid_measured"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     cases = write_cases(OUT_DIR / "cases.txt")
     if not a.no_render:
         if not EXE.exists():
             print(f"build first: {EXE} not found", file=sys.stderr)
             return 1
-        subprocess.run([str(EXE), str(OUT_DIR / "cases.txt"), str(OUT_DIR)], check=True)
+        subprocess.run([str(EXE), str(OUT_DIR / "cases.txt"), str(OUT_DIR), str(a.surface_set)], check=True)
     R, M = load_all(cases)
     _, lines = score(R, M)
     text = (f"# slide grid scorecard {a.tag}\n" + "\n".join(lines) + "\n")

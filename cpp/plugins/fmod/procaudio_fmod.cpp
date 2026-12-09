@@ -185,9 +185,13 @@ enum Param {
     // ints, so a game could never set them. Each of these floats overrides one
     // dropdown: -1 = off (the deck's value), 0.. = that dropdown's index.
     P_G_MOTION, P_G_TARGET, P_G_T_MATERIAL, P_G_T_FINISH, P_G_T_MOUNT, P_G_O_MOUNT,
+    // v2.6, appended: which roughness the target's slides read (BodyDesc::
+    // surface_set): 0 Tuned presets, 1 Measured, 2 Measured, level matched.
+    // A float, so a game (global) parameter can switch it: for A/B listening.
+    P_SURFACE_DATA,
     P_COUNT
 };
-constexpr int P_GAME_FIRST = P_G_MOTION, N_GAME = P_COUNT - P_G_MOTION;
+constexpr int P_GAME_FIRST = P_G_MOTION, N_GAME = P_SURFACE_DATA - P_G_MOTION;
 // the dropdown each game parameter overrides
 constexpr int kGameTarget[N_GAME] = {P_MOTION, P_T_SHAPE, P_T_MATERIAL, P_T_FINISH, P_T_MOUNT, P_O_MOUNT};
 
@@ -216,8 +220,10 @@ float g_size_vals[] = {0.005f, 0.01f, 0.02f, 0.05f, 0.1f, 0.2f, 0.5f, 1.0f, 2.0f
 float g_size_pos[] = {0.0f, 1 / 11.f, 2 / 11.f, 3 / 11.f, 4 / 11.f, 5 / 11.f, 6 / 11.f, 7 / 11.f,
                       8 / 11.f, 9 / 11.f, 10 / 11.f, 1.0f};
 float g_thick_vals[] = {0.0f, 0.0005f, 0.001f, 0.002f, 0.005f, 0.01f, 0.02f, 0.05f, 0.1f, 0.3f};
-float g_speed_vals[] = {0.0f, 0.05f, 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f};
-float g_speed_pos[] = {0.0f, 1 / 8.f, 2 / 8.f, 3 / 8.f, 4 / 8.f, 5 / 8.f, 6 / 8.f, 7 / 8.f, 1.0f};
+// up to 20 m/s (v2.7): a hard throw hits faster than 10 m/s; a game may cap
+// fragile materials lower (the Unity demo keeps glass and ceramic at 10)
+float g_speed_vals[] = {0.0f, 0.05f, 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f, 20.0f};
+float g_speed_pos[] = {0.0f, 1 / 9.f, 2 / 9.f, 3 / 9.f, 4 / 9.f, 5 / 9.f, 6 / 9.f, 7 / 9.f, 8 / 9.f, 1.0f};
 float g_fit_vals[] = {0.0f, 0.05f, 0.1f, 0.2f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f, 30.0f};
 float g_fit_pos[] = {0.0f, 1 / 9.f, 2 / 9.f, 3 / 9.f, 4 / 9.f, 5 / 9.f, 6 / 9.f, 7 / 9.f, 8 / 9.f, 1.0f};
 float g_thick_pos[] = {0.0f, 1 / 9.f, 2 / 9.f, 3 / 9.f, 4 / 9.f, 5 / 9.f, 6 / 9.f, 7 / 9.f, 8 / 9.f, 1.0f};
@@ -654,6 +660,10 @@ FMOD_RESULT F_CALL cb_process(FMOD_DSP_STATE* s, unsigned int length,
     const bool fitted = fit > 0.0;
     // a freshly built voice takes over; the old one rings out alongside
     if (Slot* fresh = state->pending.exchange(nullptr)) {
+        // a roll / slide already under way: the new voice starts at the current
+        // speed (the game fades the instance in; a ramp from 0 came in ~0.3 s late)
+        const int mm = state->motion.load();
+        if (mm == M_ROLL || mm == M_SLIDE) fresh->v->snap_speed(state->speed.load());
         if (state->active) {
             retire(state, state->fading);
             state->fading = state->active;
@@ -859,6 +869,14 @@ FMOD_RESULT F_CALL cb_setfloat(FMOD_DSP_STATE* s, int index, float value) {
         case P_G_MOTION: case P_G_TARGET: case P_G_T_MATERIAL:
         case P_G_T_FINISH: case P_G_T_MOUNT: case P_G_O_MOUNT:
             return set_game(state, index, value);
+        case P_SURFACE_DATA: {
+            const int set = std::clamp(static_cast<int>(std::lround(value)), 0, 2);
+            if (set == state->tgt.surface_set && set == state->obj.surface_set) return FMOD_OK;
+            state->tgt.surface_set = set;   // obj too: Target "Same as object" uses it
+            state->obj.surface_set = set;
+            state->rebuild();
+            return FMOD_OK;
+        }
         case P_SPEED: {
             const bool changed = value != state->speed.exchange(value);
             // Impact / Drop: a NEW value re-fires the one-shot (automation,
@@ -904,6 +922,12 @@ FMOD_RESULT F_CALL cb_getfloat(FMOD_DSP_STATE* s, int index, float* value, char*
             *value = state->game[index - P_GAME_FIRST];
             info = *value > -0.5f ? "game" : "off (deck)";
             break;
+        case P_SURFACE_DATA: {
+            static const char* kSets[] = {"Tuned presets", "Measured", "Measured, level matched"};
+            *value = static_cast<float>(state->tgt.surface_set);
+            info = kSets[std::clamp(state->tgt.surface_set, 0, 2)];
+            break;
+        }
         default: return FMOD_ERR_INVALID_PARAM;
     }
     char fit_info[32];
@@ -986,7 +1010,7 @@ FMOD_RESULT F_CALL cb_sys_deregister(FMOD_DSP_STATE*) {
 FMOD_DSP_DESCRIPTION g_desc = {
     FMOD_PLUGIN_SDK_VERSION,
     "ProcAudio Contact",   // name: company/product, no version
-    0x00020500,            // plug-in version 2.5 (2.5: game control parameters)
+    0x00020700,            // plug-in version 2.7 (2.5: game control; 2.6: Surface Data; 2.7: Speed to 20 m/s)
     0,                     // no input: a sound module
     1,                     // one output buffer
     cb_create, cb_release, cb_reset,
@@ -1091,6 +1115,10 @@ extern "C" F_EXPORT FMOD_DSP_DESCRIPTION* F_CALL FMODGetDSPDescription() {
         FMOD_DSP_INIT_PARAMDESC_FLOAT(P[P_G_O_MOUNT], "Game Obj Mount", "",
             "Game control, overrides Obj Mount: -1 off, 0 Free, 1 Held, 2 Resting, 3 Built-in",
             -1.0f, static_cast<float>(static_cast<int>(pa::Mount::Count) - 1), -1.0f);
+        FMOD_DSP_INIT_PARAMDESC_FLOAT(P[P_SURFACE_DATA], "Surface Data", "",
+            "Roughness of the target's surface for slides: 0 Tuned presets (by ear), 1 Measured "
+            "(published R_a), 2 Measured with the slide level matched to Tuned",
+            0.0f, 2.0f, 0.0f);
         for (int i = 0; i < P_COUNT; ++i) g_params[i] = &P[i];
         init = true;
     }

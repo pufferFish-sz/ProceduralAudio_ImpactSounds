@@ -8,6 +8,7 @@
 
 #include "procaudio/body_desc.h"
 #include "procaudio/catalog.h"
+#include "procaudio/profile.h"
 #include "procaudio/voice.h"
 
 using namespace pa;
@@ -290,6 +291,14 @@ static bool same_modes(const Body& a, const Body& b) {
 }
 
 static void test_body_desc() {
+    // a polished slab has its own profile (no board joints); polished boards keep varnish
+    {
+        BodyDesc slab{Shape::Ground, "concrete", 4.0, 0.3, Mount::BuiltIn, 0.3, Finish::Polished};
+        BodyDesc boards{Shape::Panel, "wood", 2.4, 0.0, Mount::BuiltIn, 0.3, Finish::Polished};
+        CHECK(std::string(texture_of(slab)) == "polished-concrete", "polished concrete: %s", texture_of(slab));
+        CHECK(std::string(texture_of(boards)) == "varnished-wood-floor", "polished wood: %s", texture_of(boards));
+        CHECK(surface_spec("polished-concrete").feat_period == 0.0, "polished concrete has no joints");
+    }
     // the catalog presets are special cases of a description
     Body p = make_preset_object(3);   // Steel ball L, r = 30 mm
     Body d = make_body({Shape::Ball, "metal", 0.060});
@@ -471,6 +480,57 @@ static std::vector<double> third_octaves(const std::vector<double>& x, double fs
 // Slab A/B: the full 4 x 4 m concrete plate (all modes to 10 kHz) vs the
 // slab model (modes below a cutoff + forced radiation). Same object, same
 // impact, mix of object + floor. Picks how few slab modes are enough.
+// A/B surface data (BodyDesc::surface_set): Measured raises the measured
+// floors' roughness and drops the slide trim; level-matched (2) is the same
+// sound scaled by kMatchedSlideGain / 1; floors without a measurement keep
+// their preset; impacts are untouched.
+static void test_surface_sets() {
+    const SurfaceSpec& t0 = surface_spec("tile-floor");
+    const SurfaceSpec& t1 = surface_spec("tile-floor", 1);
+    CHECK(t1.h_rms > 15.0 * t0.h_rms && t1.gamma == t0.gamma && t1.feat_period == t0.feat_period,
+          "measured tiles h %g vs %g", t1.h_rms, t0.h_rms);
+    CHECK(surface_spec("concrete-slab", 1).h_rms == surface_spec("concrete-slab").h_rms,
+          "concrete has no measurement: preset kept");
+    CHECK(&surface_spec("wood-floor", 0) == &surface_spec("wood-floor"), "set 0 is the preset");
+    const double fs = 48000.0;
+    BodyDesc box;
+    box.shape = Shape::Box; box.material = "wood"; box.size = 0.2; box.mount = Mount::Free;
+    BodyDesc tiles;
+    tiles.shape = Shape::Ground; tiles.material = "concrete"; tiles.size = 4.0;
+    tiles.mount = Mount::BuiltIn; tiles.finish = Finish::Tiled;
+    auto slide_rms = [&](int set) {
+        BodyDesc t = tiles;
+        t.surface_set = set;
+        auto v = make_desc_voice(box, t, fs, true);
+        v->set_motion(Motion::Slide);
+        v->set_target_speed(0.5);
+        const int n = static_cast<int>(1.5 * fs);
+        std::vector<double> ob(n), tb(n);
+        v->process_stems(ob.data(), tb.data(), n);
+        double ss = 0.0;
+        for (int i = n / 3; i < n; ++i) ss += (ob[i] + tb[i]) * (ob[i] + tb[i]);
+        return 10.0 * std::log10(ss / (n - n / 3) + 1e-30);
+    };
+    const double l0 = slide_rms(0), l1 = slide_rms(1), l2 = slide_rms(2);
+    std::printf("  wood box on tiles at 0.5 m/s: Tuned %.1f, Measured %.1f, matched %.1f dB\n", l0, l1, l2);
+    CHECK(l1 - l0 > 15.0, "measured tiles only %.1f dB over tuned", l1 - l0);
+    CHECK(std::abs((l1 - l2) - (-20.0 * std::log10(0.0907))) < 0.2,
+          "matched set is not the measured set scaled: %.2f dB", l1 - l2);
+    auto hit = [&](int set) {
+        BodyDesc t = tiles;
+        t.surface_set = set;
+        auto v = make_desc_voice(box, t, fs, false);
+        v->impact(2.0, 0);
+        const int n = static_cast<int>(0.3 * fs);
+        std::vector<double> ob(n), tb(n);
+        v->process_stems(ob.data(), tb.data(), n);
+        double ss = 0.0;
+        for (int i = 0; i < n; ++i) ss += (ob[i] + tb[i]) * (ob[i] + tb[i]);
+        return ss;
+    };
+    CHECK(hit(0) == hit(1), "an impact changed with the surface data");
+}
+
 static void test_slab_ab() {
     const double fs = 48000.0;
     const std::size_t n = static_cast<std::size_t>(1.2 * fs);
@@ -580,6 +640,7 @@ int main() {
     test_pair_restitution();
     test_pair_voices();
     test_slab_ab();
+    test_surface_sets();
     test_action_rules();
     std::printf("%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

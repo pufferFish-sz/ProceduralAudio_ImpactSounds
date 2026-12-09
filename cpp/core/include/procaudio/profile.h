@@ -35,6 +35,13 @@ struct SurfaceSpec {
 // SURFACE_PROFILES presets. Throws std::out_of_range for unknown names.
 const SurfaceSpec& surface_spec(const std::string& name);
 
+// Which roughness a surface uses (BodyDesc::surface_set):
+//   0  the presets above, set by ear (Tuned)
+//   1+ the same descriptions with h_rms set so that their R_a after a 0.8 mm
+//      cut-off matches published measurements (Measured); surfaces without a
+//      measurement keep their preset. See surface_spec_measured in profile.cpp.
+const SurfaceSpec& surface_spec(const std::string& name, int set);
+
 // Periodic tile of n (power of two) points on the kDX grid, averaged over a
 // contact patch of Gaussian sigma sigma_c.
 std::vector<double> surface_tile(const SurfaceSpec& spec, std::size_t n,

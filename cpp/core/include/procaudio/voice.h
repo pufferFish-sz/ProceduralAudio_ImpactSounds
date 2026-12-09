@@ -66,6 +66,12 @@ public:
     void set_motion(Motion m) { motion_ = m; }
     Motion motion() const { return motion_; }
     void set_target_speed(double v) { target_ = v; }
+    // Start at this speed with no ramp: for a voice that takes over a roll or
+    // slide already under way (a game reports the contact once it is moving,
+    // and a rebuilt voice replaces one that was playing). The ramp from 0 took
+    // ~0.3 s to reach the speed, and rolling level rises ~100 dB from 0.3 to
+    // 1 m/s, so the sound came in late.
+    void snap_speed(double v) { target_ = v; smooth_.reset(v); }
     void set_smoothing(double tau_s);
 
     // Impact dissipation: mu = mu_ref * v_ref / v keeps the restitution

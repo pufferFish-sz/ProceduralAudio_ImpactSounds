@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ProcAudio
 {
@@ -49,8 +51,10 @@ namespace ProcAudio
     ///
     /// Warm-up: the plug-in builds rolling / sliding tables for a new pair in the
     /// background (~0.5 s each, then cached for the process). At start, silent
-    /// Speed-0 instances of every object against every static surface build them,
-    /// so the first slide does not start late.
+    /// Speed-0 instances build them against every static surface (the floor
+    /// first), so the first slide does not start late. Only one job is queued
+    /// for each set of tables (objects and surfaces that share tables share it),
+    /// and a floor selected again later costs nothing.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public class ContactAudioManager : MonoBehaviour
@@ -65,6 +69,12 @@ namespace ProcAudio
         public float impactCooldown = 0.04f;
         [Tooltip("At most this many new impacts per physics step")]
         public int maxImpactsPerStep = 6;
+        [Tooltip("Impact speed sent to FMOD is capped here (m/s; the plug-in takes up to 20): a hard " +
+                 "throw of a durable object hits as hard as it really does")]
+        public float maxImpactSpeed = 20f;
+        [Tooltip("...but at this for glass and ceramic (an object of that material, or a tiled floor): " +
+                 "their hits stay at the level they had, not piercingly loud")]
+        public float fragileMaxImpactSpeed = 10f;
         [Tooltip("While a pair is already in contact (sliding, pressed down), contact chatter " +
                  "re-reports it as a new collision: only a re-hit at least this fast counts (m/s)")]
         public float chatterImpactSpeed = 0.35f;
@@ -127,8 +137,14 @@ namespace ProcAudio
         [Tooltip("Log once when a free object keeps moving on a surface this long (s) without a roll / " +
                  "slide sound, with the reason (0 = off)")]
         public float reportSilentAfter = 0.6f;
-        [Tooltip("...and not within this time (s) after an impact on the same pair")]
+        [Tooltip("...and not within this time (s) after an impact on the same pair: a hit at " +
+                 "bigImpactSpeed or faster")]
         public float settleAfterImpact = 0.25f;
+        [Tooltip("...a hit at smallImpactSpeed or slower settles this soon (s); in between it is " +
+                 "interpolated. A ball rolling off the ramp lands at ~0.75 m/s: the full 0.25 s left a " +
+                 "silent gap between the ramp's roll and the floor's")]
+        public float settleAfterSmallImpact = 0.05f;
+        public float smallImpactSpeed = 1f, bigImpactSpeed = 2.5f;
         [Tooltip("Moving along the contact normal faster than this (m/s, either way) is bouncing: " +
                  "the calm-contact clock starts over")]
         public float maxBounceSpeed = 0.15f;
@@ -150,6 +166,18 @@ namespace ProcAudio
         [Tooltip("How long each silent warm-up instance lives (s)")]
         public float warmUpHold = 1.5f;
 
+        [Header("A/B: surface roughness (plug-in v2.6)")]
+        [Tooltip("Which roughness the floors' slides read: Tuned presets (by ear), Measured " +
+                 "(published R_a), or Measured with the slide level matched to Tuned. M cycles it in play.")]
+        public SurfaceDataSet surfaceData = SurfaceDataSet.Tuned;
+
+        [Header("Diagnostics")]
+        [Tooltip("L in play mode starts / stops recording every contact step to " +
+                 "Logs/procaudio_contacts.csv in the project folder: the speed and load sent, why a " +
+                 "roll / slide is silent, each impact, and each roll / slide instance's measured output " +
+                 "level (FMOD meter, after the spatializer)")]
+        public bool recordKey = true;
+
         [Header("Physics (applied at start)")]
         public float fixedTimestep = 0.01f;
         [Tooltip("Unity kills bounces below this relative speed (default 2 m/s)")]
@@ -159,7 +187,26 @@ namespace ProcAudio
         const string P_MOTION = "Motion", P_SPEED = "Speed", P_HELD = "Held";
         const string P_SHAPE = "Target Shape", P_MATERIAL = "Target Material", P_FINISH = "Target Finish",
                      P_MOUNT = "Target Mount", P_SIZE = "Target Size", P_THICK = "Target Thickness";
+        const string P_SURFACE = "Surface Data";
         const int IMPACT = 0, ROLL = 1, SLIDE = 2;
+
+        public enum SurfaceDataSet { Tuned = 0, Measured = 1, MeasuredMatched = 2 }
+
+        public static string SurfaceDataName(SurfaceDataSet s) =>
+            s == SurfaceDataSet.Tuned ? "Tuned presets (by ear)"
+          : s == SurfaceDataSet.Measured ? "Measured roughness"
+          : "Measured roughness, level matched";
+
+        /// <summary>Switches every floor's slide roughness (A/B listening). Sounding
+        /// rolls / slides switch at once; slide tables the new set lacks are warmed up.</summary>
+        public void SetSurfaceData(SurfaceDataSet set)
+        {
+            if (set == surfaceData) return;
+            surfaceData = set;
+            foreach (var kv in sustained) kv.Value.inst.setParameterByName(P_SURFACE, (int)set);
+            AddLog($"Surface data: {SurfaceDataName(set)}");
+            if (warmUp) WarmUpAll();
+        }
 
         readonly struct PairKey : IEquatable<PairKey>
         {
@@ -200,13 +247,22 @@ namespace ProcAudio
             public float releaseStart = -1f;   // < 0: sounding; else fading out since then
             public float releaseGain = 1f;
             public float applied;              // volume last sent (load x attack)
+            public bool metered;               // diagnostics: FMOD metering enabled on it
         }
 
-        struct WarmJob { public SoundBody obj, target; public int motion; public bool held; }
+        struct WarmJob
+        {
+            public SoundBody obj, target;
+            public int motion;
+            public bool held;
+            public string key, textureKey;   // what it builds, and the target's texture when queued
+            public SurfaceDataSet set;       // the surface data it was queued for
+        }
 
         readonly Dictionary<PairKey, Touch> touches = new Dictionary<PairKey, Touch>();
         readonly Dictionary<PairKey, Sustained> sustained = new Dictionary<PairKey, Sustained>();
         readonly Dictionary<PairKey, float> lastImpact = new Dictionary<PairKey, float>();
+        readonly Dictionary<PairKey, float> lastImpactSpeed = new Dictionary<PairKey, float>();
         readonly Dictionary<PairKey, float> lastContact = new Dictionary<PairKey, float>();
         readonly Dictionary<PairKey, float> lastStart = new Dictionary<PairKey, float>();
         readonly Dictionary<PairKey, (float start, int count)> impactBurst = new Dictionary<PairKey, (float, int)>();
@@ -216,6 +272,8 @@ namespace ProcAudio
         readonly ContactPoint[] cbuf = new ContactPoint[32];
         readonly Queue<WarmJob> warmQueue = new Queue<WarmJob>();
         readonly List<(EventInstance inst, float until)> warming = new List<(EventInstance, float)>();
+        readonly HashSet<string> warmed = new HashSet<string>();   // table + texture keys queued so far
+        float warmStarted = -1f;                                    // < 0: no warm-up running
         int impactsThisStep;
 
         readonly List<string> log = new List<string>();
@@ -241,23 +299,79 @@ namespace ProcAudio
             Physics.bounceThreshold = bounceThreshold;
         }
 
-        void Start()
+        // queued in the first Update, once SurfaceSelector.Start has set the floor
+        bool startWarmUp;
+
+        void Start() => startWarmUp = warmUp;
+
+        void WarmUpAll()
         {
-            if (!warmUp) return;
+            // the floor first: most contacts happen there
+            var selector = FindAnyObjectByType<SurfaceSelector>();
+            var floor = selector != null ? selector.GetComponent<SoundBody>() : null;
+            if (floor != null) WarmUp(floor);
             foreach (var s in Bodies)
-                if (!s.IsDynamic) WarmUp(s);
+                if (!s.IsDynamic && s != floor) WarmUp(s);
         }
 
-        /// <summary>Builds every object's roll / slide tables against this surface.</summary>
+        /// <summary>Builds every object's roll / slide tables against this surface.
+        /// Only jobs that need tables not built yet are queued: the plug-in keeps
+        /// its tables for the whole run, so a surface seen before costs nothing.</summary>
         public void WarmUp(SoundBody surface)
         {
-            foreach (var o in Bodies)
+            string tk = TextureKey(surface.description);
+            // free objects first: a held ball's slide also needs the ball's rolling
+            // tables, and two instances building the same table at once both build it
+            for (int pass = 0; pass < 2; ++pass)
+                foreach (var o in Bodies)
+                {
+                    if (!o.IsDynamic || !o.HasEvent || o == surface) continue;
+                    bool ball = o.description.shape == PaShape.Ball;
+                    if (pass == 0) Enqueue(o, surface, tk, ball ? ROLL : SLIDE, false);
+                    else Enqueue(o, surface, tk, SLIDE, true);
+                }
+            if (warmQueue.Count > 0 && warmStarted < 0f) warmStarted = Time.unscaledTime;
+        }
+
+        void Enqueue(SoundBody o, SoundBody target, string textureKey, int motion, bool held)
+        {
+            // Measured roughness has slide tables of its own (sets 1 and 2 share them)
+            string key = TableKey(o.description, held) + "#" + textureKey +
+                         (motion == SLIDE && surfaceData != SurfaceDataSet.Tuned ? "#measured" : "");
+            if (!warmed.Add(key)) return;
+            warmQueue.Enqueue(new WarmJob { obj = o, target = target, motion = motion, held = held,
+                                            key = key, textureKey = textureKey, set = surfaceData });
+        }
+
+        // What the plug-in's tables depend on (catalog.cpp roll_key / slide_key),
+        // a little finer than the plug-in's keys, so two jobs with the same key
+        // never need different tables. Rolling tables: the ball's material and
+        // size. Sliding tables: a ball's size, a stick's section, or a flat face,
+        // and the slider's material (its roughness). A free ball only rolls; a box
+        // slides on the same tables whether it is held or not.
+        static string TableKey(BodyDescription d, bool held)
+        {
+            var c = CultureInfo.InvariantCulture;
+            switch (d.shape)
             {
-                if (!o.IsDynamic || !o.HasEvent || o == surface) continue;
-                bool ball = o.description.shape == PaShape.Ball;
-                warmQueue.Enqueue(new WarmJob { obj = o, target = surface, motion = ball ? ROLL : SLIDE, held = false });
-                warmQueue.Enqueue(new WarmJob { obj = o, target = surface, motion = SLIDE, held = true });
+                case PaShape.Ball:
+                    return string.Format(c, held ? "slide|ball|{0}|{1:R}" : "roll|{0}|{1:R}", (int)d.material, d.size);
+                case PaShape.Stick:
+                    return string.Format(c, "slide|stick|{0}|{1:R}|{2:R}", (int)d.material, d.thickness, d.size);
+                default:
+                    return string.Format(c, "slide|flat|{0}", (int)d.material);
             }
+        }
+
+        // The surface texture as the plug-in picks it (body_desc.cpp texture_of,
+        // contact_material): the finish of a floor, else its material; wood under
+        // 1 m is a board.
+        static string TextureKey(BodyDescription t)
+        {
+            bool floorLike = t.shape == PaShape.Panel || t.shape == PaShape.Ground;
+            var fin = floorLike ? t.finish : PaFinish.Bare;
+            bool board = t.size < 1f && (t.material == PaMaterial.Wood || t.material == PaMaterial.Cardboard);
+            return $"{(int)fin}|{(int)t.material}|{(board ? 1 : 0)}";
         }
 
         // ------------------------------------------------------------ ownership
@@ -308,8 +422,15 @@ namespace ProcAudio
             Vector3 normal = cbuf[best].normal.sqrMagnitude > 1e-8f ? cbuf[best].normal.normalized : Vector3.up;
 
             var key = new PairKey(self, other);
-            if (enter && minSep > -wedgeDepth)   // deeper: the solver pushing a wedged body out
-                TryImpact(key, self, other, point, Mathf.Abs(Vector3.Dot(c.relativeVelocity, normal)));
+            if (enter)
+            {
+                // Deeper than wedgeDepth is the solver pushing a wedged body out, unless the
+                // approach explains the depth: a body falling at 5 m/s moves 5 cm per step and
+                // first touches several cm deep. That muted every drop from above ~1.2 m.
+                float vn = Mathf.Abs(Vector3.Dot(c.relativeVelocity, normal));
+                bool wedged = minSep < -wedgeDepth && -minSep > 1.5f * vn * Time.fixedDeltaTime + wedgeDepth;
+                if (!wedged) TryImpact(key, self, other, point, vn);
+            }
 
             if (!touches.TryGetValue(key, out var t)) touches[key] = t = new Touch();
             t.owner = self;
@@ -350,6 +471,7 @@ namespace ProcAudio
             }
             else impactBurst.Remove(key);
             lastImpact[key] = now;
+            lastImpactSpeed[key] = vn;
             ++impactsThisStep;
 
             var inst = RuntimeManager.CreateInstance(owner.soundEvent);
@@ -357,7 +479,7 @@ namespace ProcAudio
             ++ImpactInstances;
             SetTarget(inst, owner, other);
             inst.setParameterByName(P_MOTION, IMPACT);
-            inst.setParameterByName(P_SPEED, Mathf.Min(vn, 10f));
+            inst.setParameterByName(P_SPEED, Mathf.Min(vn, MaxImpactSpeed(owner, other)));
             inst.set3DAttributes(point.To3DAttributes());
             inst.start();
             inst.release();
@@ -365,6 +487,19 @@ namespace ProcAudio
             owner.lastImpact = $"hit {other.displayName} at {vn:0.00} m/s";
             if (other.IsDynamic) other.lastImpact = $"hit by {owner.displayName} at {vn:0.00} m/s";
             if (vn > 0.4f) AddLog($"{owner.displayName} → {other.displayName}: impact {vn:0.0} m/s");
+            if (rec != null)
+                Record(now, owner, other, "impact", vn, Mathf.Min(vn, MaxImpactSpeed(owner, other)), float.NaN,
+                       1f, 1f, float.NaN, point, "");
+        }
+
+        /// <summary>The impact speed sent to the plug-in is capped: glass and ceramic (an object of
+        /// that material, or a tiled floor) at fragileMaxImpactSpeed, so a hard throw does not
+        /// get piercingly loud; everything else at maxImpactSpeed (the plug-in takes up to 20 m/s).</summary>
+        float MaxImpactSpeed(SoundBody owner, SoundBody other)
+        {
+            bool Fragile(BodyDescription d) =>
+                d.material == PaMaterial.Glass || d.material == PaMaterial.Ceramic || d.finish == PaFinish.Tiled;
+            return Fragile(owner.description) || Fragile(other.description) ? fragileMaxImpactSpeed : maxImpactSpeed;
         }
 
         /// <summary>Describes `other` to the owner's event through the Target parameters.</summary>
@@ -383,6 +518,7 @@ namespace ProcAudio
             inst.setParameterByName(P_SIZE, Mathf.Clamp(d.size, 0.005f, 20f));
             inst.setParameterByName(P_THICK, Mathf.Clamp(d.thickness, 0f, 0.3f));
             inst.setParameterByName(P_HELD, owner.held ? 1 : 0);
+            inst.setParameterByName(P_SURFACE, (int)surfaceData);
         }
 
         // ------------------------------------------------------------ roll / slide
@@ -415,6 +551,12 @@ namespace ProcAudio
                     : Mathf.Max(0.25f, Mathf.Abs(Vector3.Dot(nrm, Physics.gravity.normalized)));
                 float load = weight > 0f ? impulse / Time.fixedDeltaTime / (weight * expect) : 1f;
                 var ob = t.owner.Body;
+                // PhysX reports the contact where it was at the START of the step; the body has
+                // moved since. Read at that stale point, a spinning ball's velocity has a
+                // component along the normal of omega x (v dt) = v^2 dt / r: a wooden ball rolling
+                // at 2.4 m/s "separated" at 1.2 m/s, read as a bounce, and its roll on the floor
+                // never started. Move the point with the body (the contact travels with it).
+                p += ob.linearVelocity * Time.fixedDeltaTime;
                 bool otherMoves = t.other.IsDynamic;
                 Vector3 rel = ob.GetPointVelocity(p) - (otherMoves ? t.other.Body.GetPointVelocity(p) : Vector3.zero);
                 Vector3 relC = ob.linearVelocity - (otherMoves ? t.other.Body.linearVelocity : Vector3.zero);
@@ -458,7 +600,7 @@ namespace ProcAudio
                         float bounceLimit = maxBounceSpeed + 0.1f * relC.magnitude;
                         bool bouncing = Mathf.Abs(t.separating) > bounceLimit || t.load > loadSpike;
                         if (bouncing || tumbling) t.since = now;
-                        settling = lastImpact.TryGetValue(kv.Key, out float li) && now - li < settleAfterImpact;
+                        settling = lastImpact.TryGetValue(kv.Key, out float li) && now - li < SettleTime(kv.Key);
                         float minTime = t.owner.description.shape == PaShape.Ball ? freeRollMinTime : freeSlideMinTime;
                         pressed &= !settling && !tumbling && now - t.since >= minTime;
                     }
@@ -488,6 +630,13 @@ namespace ProcAudio
                         ? $"brushing {t.other.displayName} (load {t.load * 100f:0}%, silent)"
                         : $"resting on {t.other.displayName}";
                 t.other.lastTouchTime = Time.time;
+                if (rec != null)
+                {
+                    bool sounding = sustained.TryGetValue(kv.Key, out var cur) && cur.releaseStart < 0f;
+                    Record(now, t.owner, t.other, motion == ROLL ? "roll" : "slide", moving, speed, t.load,
+                           volume, sounding ? cur.applied : 0f, sounding ? MeterDb(cur) : float.NaN,
+                           p, t.owner.status);
+                }
                 // diagnostic: a free object moving on a surface that stays silent
                 if (speed > 0f || held || moving < 0.1f) { t.silentSince = -1f; t.reported = false; }
                 else if (t.silentSince < 0f) t.silentSince = now;
@@ -602,6 +751,15 @@ namespace ProcAudio
             s.lastTouch = now;
         }
 
+        /// <summary>How long a pair stays silent after its last impact: short after a small
+        /// drop (rolling off a ramp, a little bounce), the full settleAfterImpact after a real hit.</summary>
+        float SettleTime(PairKey key)
+        {
+            float vn = lastImpactSpeed.TryGetValue(key, out float v) ? v : bigImpactSpeed;
+            return Mathf.Lerp(settleAfterSmallImpact, settleAfterImpact,
+                              Mathf.InverseLerp(smallImpactSpeed, bigImpactSpeed, vn));
+        }
+
         /// <summary>Fade-in gain of a roll / slide since its start (smoothstep over attackTime).</summary>
         float Attack(Sustained s, float now)
         {
@@ -646,8 +804,78 @@ namespace ProcAudio
 
         // ------------------------------------------------------------ warm-up, log
 
+        // ------------------------------------------------------------ diagnostics
+
+        System.IO.StreamWriter rec;
+        string recPath;
+        float recFlushed;
+
+        void ToggleRecording()
+        {
+            if (rec != null)
+            {
+                rec.Dispose();
+                rec = null;
+                AddLog($"Recording stopped: {recPath}");
+                Debug.Log($"[ProcAudio] Contact recording stopped: {recPath}");
+                return;
+            }
+            string dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Logs"));
+            System.IO.Directory.CreateDirectory(dir);
+            recPath = System.IO.Path.Combine(dir, "procaudio_contacts.csv");
+            rec = new System.IO.StreamWriter(recPath, false);
+            rec.WriteLine("time_s,owner,target,motion,moving_mps,speed_sent_mps,load,volume,applied_volume," +
+                          "meter_dbfs,listener_m,status");
+            recFlushed = Time.unscaledTime;
+            AddLog("Recording contacts (L to stop)");
+            Debug.Log($"[ProcAudio] Recording contacts to {recPath}");
+        }
+
+        void Record(float time, SoundBody owner, SoundBody other, string motion, float moving, float speed,
+                    float load, float volume, float applied, float meterDb, Vector3 point, string status)
+        {
+            var c = CultureInfo.InvariantCulture;
+            var cam = Camera.main;
+            float dist = cam != null ? Vector3.Distance(cam.transform.position, point) : float.NaN;
+            rec.WriteLine(string.Format(c, "{0:0.000},\"{1}\",\"{2}\",{3},{4:0.000},{5:0.000},{6:0.000},{7:0.000},{8:0.000},{9:0.0},{10:0.00},\"{11}\"",
+                                        time, owner.displayName, other.displayName, motion, moving, speed, load,
+                                        volume, applied, meterDb, dist, status.Replace("\"", "'")));
+            if (Time.unscaledTime - recFlushed > 1f)
+            {
+                rec.Flush();
+                recFlushed = Time.unscaledTime;
+            }
+        }
+
+        // the instance's output level as FMOD meters it (its channel group's head:
+        // after the spatializer and the instance volume); NaN until FMOD has made it
+        static float MeterDb(Sustained s)
+        {
+            if (!s.inst.isValid() || s.inst.getChannelGroup(out FMOD.ChannelGroup cg) != FMOD.RESULT.OK) return float.NaN;
+            if (cg.getDSP(FMOD.CHANNELCONTROL_DSP_INDEX.HEAD, out FMOD.DSP head) != FMOD.RESULT.OK) return float.NaN;
+            if (!s.metered)
+            {
+                head.setMeteringEnabled(false, true);
+                s.metered = true;
+                return float.NaN;   // the first reading comes with the next mix
+            }
+            if (head.getMeteringInfo(IntPtr.Zero, out FMOD.DSP_METERING_INFO info) != FMOD.RESULT.OK ||
+                info.numchannels <= 0)
+                return float.NaN;
+            float ss = 0f;
+            for (int i = 0; i < info.numchannels; ++i) ss += info.rmslevel[i] * info.rmslevel[i];
+            return 20f * Mathf.Log10(Mathf.Sqrt(ss / info.numchannels) + 1e-9f);
+        }
+
         void Update()
         {
+            if (recordKey && Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame)
+                ToggleRecording();
+            if (startWarmUp)
+            {
+                startWarmUp = false;
+                WarmUpAll();
+            }
             float now = Time.unscaledTime;
             for (int i = warming.Count - 1; i >= 0; --i)
             {
@@ -660,6 +888,14 @@ namespace ProcAudio
             {
                 var j = warmQueue.Dequeue();
                 if (j.obj == null || j.target == null) continue;
+                // the floor changed before this job ran: it would build the new floor's
+                // tables (queued by that change already), not the ones its key names
+                if (TextureKey(j.target.description) != j.textureKey ||
+                    (j.set == SurfaceDataSet.Tuned) != (surfaceData == SurfaceDataSet.Tuned))
+                {
+                    warmed.Remove(j.key);
+                    continue;
+                }
                 bool wasHeld = j.obj.held;
                 j.obj.held = j.held;
                 var inst = RuntimeManager.CreateInstance(j.obj.soundEvent);
@@ -670,6 +906,12 @@ namespace ProcAudio
                 inst.set3DAttributes(j.obj.transform.position.To3DAttributes());
                 inst.start();
                 warming.Add((inst, now + warmUpHold));
+            }
+            if (warmStarted >= 0f && warmQueue.Count == 0 && warming.Count == 0)
+            {
+                AddLog($"Warm-up done in {now - warmStarted:0.0} s");
+                Debug.Log($"[ProcAudio] Warm-up done in {now - warmStarted:0.0} s");
+                warmStarted = -1f;
             }
         }
 
@@ -682,6 +924,7 @@ namespace ProcAudio
 
         void OnDestroy()
         {
+            if (rec != null) { rec.Dispose(); rec = null; }
             if (Instance != this) return;
             foreach (var s in sustained.Values) Stop(s);
             sustained.Clear();

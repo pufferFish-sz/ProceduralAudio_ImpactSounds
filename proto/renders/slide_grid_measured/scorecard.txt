@@ -1,0 +1,77 @@
+# slide grid scorecard measured roughness (set 1)
+scored 109 of 135 recordings (level > -70 dBFS), 29 speed-law groups
+  band shape error, dB rms (250 Hz-16 kHz re 1 kHz)       12.16
+  LTAS distance >300 Hz, dB                                9.07
+  centroid error, octaves |model/rec|                      0.76
+  centroid rec, Hz (median)                             3323.03
+  centroid model, Hz (median)                           3295.02
+  speed law rec, dB/doubling (median)                      6.89
+  speed law model, dB/doubling (median)                    7.32
+  speed law error, dB/doubling (median |m-r|)              2.54
+  kurtosis >1k rec (median)                                5.95
+  kurtosis >1k model (median)                              5.12
+  files with model kurtosis > 60 (click storms)               0
+  object loudness error re wood block, dB rms              9.61
+  board loudness error re polished floor, dB rms          13.80
+  spheres re cubes, dB rec                                -4.40
+  spheres re cubes, dB model                              -0.39
+
+mean octave-band shape, dB re 1 kHz (scored files)
+                                125    250    500   1000   2000   4000   8000  16000
+BambooCutboard       rec      -27.2  -24.6   -9.5    0.0   -0.9   -4.5   -7.1  -16.2
+BambooCutboard       model    -21.6  -16.7   -5.3    0.0   -8.4   -5.6   -6.8  -10.2
+Foam_Ground          rec      -24.6  -17.0   -7.2    0.0   -2.8   -4.6   -3.4   -7.3
+Foam_Ground          model      8.2    5.3    2.7    0.0   -2.6   -5.3  -10.2  -16.8
+Furnished_Wood_Floor rec      -18.9  -16.4   -6.9    0.0   -0.3    0.3    4.8    3.3
+Furnished_Wood_Floor model     -4.7   -4.8   -1.2    0.0   -1.4   -2.9   -4.3  -20.6
+Glass                rec       -9.0   -5.7   -5.4    0.0    0.4    3.1    8.9    0.4
+Glass                model    -25.0   -8.6    2.5    0.0   11.4   11.9   11.7   11.0
+Metal                rec      -22.6  -18.4   -1.4    0.0    3.2    2.2    2.7   -2.0
+Metal                model    -20.0   -7.9  -16.6    0.0   -5.2   -2.5   -1.2   -3.9
+
+per file (medium): level re wood block | centroid Hz | kurtosis   (rec / model)
+  BambooCutboa cardboard_box     4.2 /    3.3 |   3298 /   2850 |    3.6 /    3.4
+  BambooCutboa glass_cube      -14.1 /    1.2 |   1959 /   4289 |    7.1 /    3.5
+  BambooCutboa glass_sphere    -17.9 /   -3.9 |   1031 /   1771 |   11.5 /    9.2
+  BambooCutboa metal_cube        1.3 /    4.3 |   1742 /   4438 |    5.1 /    3.4
+  BambooCutboa metal_sphere    -19.4 /   -6.6 |   1134 /   1712 |    8.8 /    9.1
+  BambooCutboa rubber_cube      -3.1 /   -5.8 |   6694 /   3295 |    4.3 /   14.0
+  BambooCutboa rubber_sphere   -30.9 /   -2.4 |   6201 /   2192 |    6.2 /    4.1  (low SNR, not scored)
+  BambooCutboa wood_cube         0.0 /    0.0 |   1939 /   4583 |    4.2 /    3.4
+  BambooCutboa wood_sphere      -6.3 /  -19.6 |   1781 /   1845 |    3.9 /   11.2
+  Foam_Ground  cardboard_box     2.6 /    2.8 |   3417 /   2617 |    3.6 /   19.4
+  Foam_Ground  glass_cube       -7.3 /   -0.7 |   3557 /    507 |    5.7 /    5.1
+  Foam_Ground  glass_sphere     -9.5 /    6.8 |   1326 /   2033 |   35.0 /    7.8
+  Foam_Ground  metal_cube       -4.7 /   -1.0 |   4983 /    527 |    6.7 /    5.3
+  Foam_Ground  metal_sphere    -12.2 /    5.6 |   1261 /    800 |   26.1 /   10.1
+  Foam_Ground  rubber_cube       0.6 /   15.3 |   4926 /   4862 |    4.4 /   15.4
+  Foam_Ground  rubber_sphere    -8.6 /    6.9 |   4854 /   1793 |    3.7 /    3.9
+  Foam_Ground  wood_cube         0.0 /    0.0 |   2565 /    506 |    6.1 /    5.5
+  Foam_Ground  wood_sphere      -6.8 /    1.2 |   3482 /   1952 |    5.5 /   14.3
+  Furnished_Wo cardboard_box    17.3 /   12.8 |   3554 /   2751 |   48.4 /    3.5
+  Furnished_Wo glass_cube      -16.9 /   11.1 |   2087 /   2226 |    8.4 /    6.2  (low SNR, not scored)
+  Furnished_Wo glass_sphere    -16.8 /   12.4 |    661 /   1902 |    4.0 /    6.3  (low SNR, not scored)
+  Furnished_Wo metal_cube       -9.4 /    5.4 |   1010 /   2475 |    6.5 /    5.3  (low SNR, not scored)
+  Furnished_Wo metal_sphere    -17.7 /   11.1 |   1308 /   1811 |    4.8 /    5.6  (low SNR, not scored)
+  Furnished_Wo rubber_cube      11.9 /   10.8 |   8067 /   4300 |    3.3 /   20.6
+  Furnished_Wo rubber_sphere    18.4 /    7.8 |   5918 /   2091 |   26.9 /    3.9
+  Furnished_Wo wood_cube         0.0 /    0.0 |   2935 /   3247 |    4.4 /    3.5
+  Furnished_Wo wood_sphere     -15.1 /   -1.5 |   3277 /   1893 |    5.6 /    8.9  (low SNR, not scored)
+  Glass        cardboard_box     2.9 /   11.5 |   3721 /   4426 |    8.0 /    3.8
+  Glass        glass_cube       -0.9 /   -8.8 |   7218 /   4857 |   50.1 /   28.1
+  Glass        glass_sphere     -0.0 /   -3.9 |   5007 /   4889 |   13.0 /   19.1
+  Glass        metal_cube       -1.0 /   -7.9 |   2625 /   4962 |   16.9 /   24.0
+  Glass        metal_sphere     -5.4 /   -4.5 |   3635 /   4941 |    7.5 /   13.9
+  Glass        rubber_cube       2.4 /   10.7 |   7772 /   4799 |    3.9 /    4.6
+  Glass        rubber_sphere   -12.4 /   14.1 |   5103 /   4516 |    9.7 /    3.7  (low SNR, not scored)
+  Glass        wood_cube         0.0 /    0.0 |   3897 /   4702 |    8.1 /    5.2
+  Glass        wood_sphere      -9.6 /   -2.9 |   4126 /   4414 |   15.7 /    8.1  (low SNR, not scored)
+  Metal        cardboard_box     7.3 /    8.3 |   4384 /   4187 |    4.7 /    3.6
+  Metal        glass_cube       -7.8 /    4.5 |   5312 /   5914 |   32.3 /    3.5
+  Metal        glass_sphere      2.2 /   -1.0 |   1174 /   4183 |    7.1 /    8.8
+  Metal        metal_cube        1.2 /   -5.9 |   2526 /   5784 |    4.9 /    4.2
+  Metal        metal_sphere     -1.8 /   -3.7 |   1720 /   4136 |    5.2 /    8.8
+  Metal        rubber_cube      -4.2 /   11.9 |   6969 /   4742 |    4.0 /   12.9
+  Metal        rubber_sphere   -32.6 /   12.1 |   5592 /   4002 |    6.1 /    3.4  (low SNR, not scored)
+  Metal        wood_cube         0.0 /    0.0 |   1857 /   5512 |    4.1 /    3.6
+  Metal        wood_sphere      -9.3 /   -2.6 |   2797 /   3895 |    5.6 /    4.8

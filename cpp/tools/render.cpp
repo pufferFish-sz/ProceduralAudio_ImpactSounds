@@ -261,6 +261,144 @@ static int levels(double fs) {
     return 0;
 }
 
+// ---------------------------------------------------------- demo levels
+// The Unity demo's own objects on its own floors (Unity Demo DemoSceneBuilder.cs /
+// SurfaceSelector.cs), with the FMOD events' Level automation added (Impact 0,
+// optional 2nd argument: the floors' surface_set, 0 / 1 / 2;
+// Roll +35, Slide +20 dB). CSV: the loudest 50 ms in dB SPL at 1 m (0 dBFS =
+// 63 Pa = 130 dB SPL), before the event gain and with it.
+static int demo_levels(double fs, int set) {
+    const Mount FREE = Mount::Free, HELD = Mount::Held, BUILT = Mount::BuiltIn;
+    auto th = [](BodyDesc d, double t) { d.thickness = t; return d; };
+    struct Tg { const char* name; BodyDesc d; };
+    const Tg floors[] = {
+        {"concrete", desc(Shape::Ground, "concrete", 4.0, BUILT)},
+        {"wood floor", desc(Shape::Panel, "wood", 2.4, BUILT)},
+        {"varnished wood", desc(Shape::Panel, "wood", 2.4, BUILT, Finish::Polished)},
+        {"tiles", desc(Shape::Ground, "concrete", 4.0, BUILT, Finish::Tiled)},
+        {"carpet", desc(Shape::Panel, "wood", 2.4, BUILT, Finish::Carpeted)},
+        {"stone", desc(Shape::Ground, "stone", 4.0, BUILT)},
+        {"steel deck", th(desc(Shape::Panel, "metal", 2.4, BUILT), 0.008)},
+        {"table", th(desc(Shape::Panel, "wood", 1.8, BUILT, Finish::Polished), 0.025)},
+    };
+    auto stick = [&](const char* m, double len, double sec) {
+        BodyDesc d = desc(Shape::Stick, m, len, FREE); d.thickness = sec; d.hit = 0.8; return d; };
+    struct Ob { const char* name; BodyDesc d; bool ball; };
+    const Ob objects[] = {
+        {"Tin Box", desc(Shape::Box, "metal", 0.15, FREE), false},
+        {"Wooden Box", desc(Shape::Box, "wood", 0.20, FREE), false},
+        {"Plastic Crate", desc(Shape::Box, "plastic", 0.35, FREE), false},
+        {"Cardboard Box M", desc(Shape::Box, "cardboard", 0.50, FREE), false},
+        {"Wooden Stick", stick("wood", 0.6, 0.03), false},
+        {"Steel Ball", desc(Shape::Ball, "metal", 0.06, FREE), true},
+        {"Wooden Ball", desc(Shape::Ball, "wood", 0.10, FREE), true},
+        {"Rubber Ball", desc(Shape::Ball, "rubber", 0.12, FREE), true},
+    };
+    std::printf("object,floor,motion,speed,model_db_spl,event_gain_db,heard_db_spl\n");
+    for (auto f : floors)
+        for (const auto& o : objects) {
+            f.d.surface_set = set;   // Tuned 0 / Measured 1 / Measured, matched 2
+            struct M { Action a; double v; double gain; BodyDesc obj; };
+            std::vector<M> ms = {{Action::Impact, 1.0, 0.0, o.d}, {Action::Impact, 2.0, 0.0, o.d}};
+            if (o.ball) {
+                BodyDesc h = o.d; h.mount = HELD;   // a held ball slides
+                ms.push_back({Action::Roll, 1.0, 35.0, o.d});
+                ms.push_back({Action::Slide, 0.3, 20.0, h});
+                ms.push_back({Action::Slide, 1.0, 20.0, h});
+            } else {
+                ms.push_back({Action::Slide, 0.3, 20.0, o.d});
+                ms.push_back({Action::Slide, 1.0, 20.0, o.d});
+            }
+            for (const auto& m : ms) {
+                if (check_action(m.obj, f.d, m.a).use != m.a) continue;
+                LevelCase c{o.name, m.obj, f.d, m.a, m.v};
+                double pk, st;
+                measure(c, fs, &pk, &st);
+                const double spl = st + 130.0;
+                std::printf("%s,%s,%s,%.2g,%.1f,%.0f,%.1f\n", o.name, f.name, action_name(m.a), m.v, spl,
+                            m.gain, spl + m.gain);
+                std::fflush(stdout);
+            }
+        }
+    return 0;
+}
+
+// ---------------------------------------------------------- slide grain
+// How granular a slide is, Tuned vs Measured roughness (surface_set 0 / 1):
+// landings per second and lift-off share of the contact tracks, and the
+// kurtosis of the output (3 = smooth noise; higher = clicky, granular).
+static int slide_grain(double fs) {
+    const Mount FREE = Mount::Free, BUILT = Mount::BuiltIn;
+    auto th = [](BodyDesc d, double t) { d.thickness = t; return d; };
+    struct Tg { const char* name; BodyDesc d; };
+    const Tg floors[] = {
+        {"wood floor", desc(Shape::Panel, "wood", 2.4, BUILT)},
+        {"varnished wood", desc(Shape::Panel, "wood", 2.4, BUILT, Finish::Polished)},
+        {"tiles", desc(Shape::Ground, "concrete", 4.0, BUILT, Finish::Tiled)},
+        {"steel deck", th(desc(Shape::Panel, "metal", 2.4, BUILT), 0.008)},
+        {"table", th(desc(Shape::Panel, "wood", 1.8, BUILT, Finish::Polished), 0.025)},
+    };
+    struct Ob { const char* name; BodyDesc d; };
+    const Ob objects[] = {
+        {"Tin Box", desc(Shape::Box, "metal", 0.15, FREE)},
+        {"Wooden Box", desc(Shape::Box, "wood", 0.20, FREE)},
+        {"Cardboard Box M", desc(Shape::Box, "cardboard", 0.50, FREE)},
+    };
+    std::printf("object,floor,set,landings_per_s,lift_off_pct,kurtosis,level_db\n");
+    for (const auto& f : floors)
+        for (const auto& o : objects)
+            for (int set = 0; set <= 1; ++set) {
+                BodyDesc t = f.d;
+                t.surface_set = set;
+                auto v = make_desc_voice(o.d, t, fs, true);
+                v->set_motion(Motion::Slide);
+                v->snap_speed(0.5);
+                const int n = static_cast<int>(2.0 * fs);
+                std::vector<double> ob(n), tb(n), y(n);
+                v->process_stems(ob.data(), tb.data(), n);
+                double m2 = 0.0, m4 = 0.0;
+                const int i0 = n / 4;
+                for (int i = i0; i < n; ++i) { y[i] = ob[i] + tb[i]; m2 += y[i] * y[i]; }
+                m2 /= (n - i0);
+                for (int i = i0; i < n; ++i) m4 += std::pow(y[i] * y[i], 2);
+                m4 /= (n - i0);
+                const SlideExciter* sx = v->slide();
+                std::printf("%s,%s,%d,%.0f,%.1f,%.1f,%.1f\n", o.name, f.name, set,
+                            sx ? sx->landings_per_second() : 0.0, sx ? 100.0 * sx->lift_off_fraction() : 0.0,
+                            m4 / (m2 * m2 + 1e-60), 10.0 * std::log10(m2 + 1e-30));
+                std::fflush(stdout);
+            }
+    return 0;
+}
+
+// ---------------------------------------------------------- impact speeds
+// Impact level against speed for some of the demo's objects on concrete and
+// wood: the loudest 50 ms (dB SPL at 1 m) and whether the output stays finite.
+static int impact_speeds(double fs) {
+    const Mount FREE = Mount::Free, BUILT = Mount::BuiltIn;
+    const struct { const char* name; BodyDesc d; } objs[] = {
+        {"Cardboard Box M", desc(Shape::Box, "cardboard", 0.50, FREE)},
+        {"Wooden Box", desc(Shape::Box, "wood", 0.20, FREE)},
+        {"Steel Ball", desc(Shape::Ball, "metal", 0.06, FREE)},
+        {"Glass Ball", desc(Shape::Ball, "glass", 0.05, FREE)},
+    };
+    const struct { const char* name; BodyDesc d; } floors[] = {
+        {"concrete", desc(Shape::Ground, "concrete", 4.0, BUILT)},
+        {"wood floor", desc(Shape::Panel, "wood", 2.4, BUILT)},
+    };
+    std::printf("object,floor,speed,short_term_db_spl,peak_dbfs\n");
+    for (const auto& f : floors)
+        for (const auto& o : objs)
+            for (double v : {2.0, 5.0, 10.0, 15.0, 20.0}) {
+                LevelCase c{o.name, o.d, f.d, Action::Impact, v};
+                double pk, st;
+                measure(c, fs, &pk, &st);
+                std::printf("%s,%s,%.0f,%.1f,%.1f\n", o.name, f.name, v, st + 130.0, pk);
+                std::fflush(stdout);
+            }
+    return 0;
+}
+
 // ---------------------------------------------------------- probe
 // Renders named cases to <dir>/<name>.f32 (mono float32, 0 dBFS = 63 Pa)
 // and prints contact facts: for tuning by measurement.
@@ -347,6 +485,13 @@ int main(int argc, char** argv) {
             return probe(argv[2], argc >= 4 ? std::stod(argv[3]) : 48000.0);
         if (argc >= 2 && std::string(argv[1]) == "levels")
             return levels(argc >= 3 ? std::stod(argv[2]) : 48000.0);
+        if (argc >= 2 && std::string(argv[1]) == "impact_speeds")
+            return impact_speeds(argc >= 3 ? std::stod(argv[2]) : 48000.0);
+        if (argc >= 2 && std::string(argv[1]) == "slide_grain")
+            return slide_grain(argc >= 3 ? std::stod(argv[2]) : 48000.0);
+        if (argc >= 2 && std::string(argv[1]) == "demo_levels")
+            return demo_levels(argc >= 3 ? std::stod(argv[2]) : 48000.0,
+                               argc >= 4 ? std::stoi(argv[3]) : 0);
         if (argc >= 2 && std::string(argv[1]) == "bench")
             return bench(argc >= 3 ? std::stod(argv[2]) : 48000.0);
         if (argc >= 4 && std::string(argv[1]) == "golden") return golden(argv[2], argv[3]);
