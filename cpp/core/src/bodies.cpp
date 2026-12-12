@@ -80,15 +80,21 @@ double plate_mode_fmax(double a, double b, double thickness, const Material& mat
     return n20 <= kPlateModeBudget ? kPlateModeFMax : kPlateModeFMaxLarge;
 }
 
-std::vector<Mode> plate_ss_modes(double a, double b, double thickness,
-                                 const Material& mat, double tan_phi, double x,
-                                 double y, double f_max, double* mass_out) {
-    double M = mat.rho * a * b * thickness;
+// Simply supported plate modes with their indices (m, n), sorted by frequency.
+struct PlateMode {
+    Mode mode;
+    int m, n;
+};
+
+static std::vector<PlateMode> plate_ss_modes_mn(double a, double b, double thickness,
+                                                const Material& mat, double tan_phi, double x,
+                                                double y, double f_max) {
     double D = mat.E * thickness * thickness * thickness / (12.0 * (1.0 - mat.nu * mat.nu));
+    double M = mat.rho * a * b * thickness;
     double scale = kPi / 2.0 * std::sqrt(D / (mat.rho * thickness));
     int m_max = static_cast<int>(std::sqrt(f_max / scale) * a) + 1;
     int n_max = static_cast<int>(std::sqrt(f_max / scale) * b) + 1;
-    std::vector<Mode> modes;
+    std::vector<PlateMode> modes;
     for (int m = 1; m <= m_max; ++m)
         for (int n = 1; n <= n_max; ++n) {
             double f = scale * ((m / a) * (m / a) + (n / b) * (n / b));
@@ -96,11 +102,21 @@ std::vector<Mode> plate_ss_modes(double a, double b, double thickness,
             double phi = 2.0 * std::sin(m * kPi * x) * std::sin(n * kPi * y);
             double phi2 = phi * phi;
             if (phi2 < 1e-3) continue;
-            modes.push_back({f, material_damping(f, tan_phi), 1.0, M / phi2});
+            modes.push_back({{f, material_damping(f, tan_phi), 1.0, M / phi2}, m, n});
         }
-    std::stable_sort(modes.begin(), modes.end(),
-                     [](const Mode& p, const Mode& q) { return p.freq < q.freq; });
-    if (mass_out) *mass_out = M;
+    std::stable_sort(modes.begin(), modes.end(), [](const PlateMode& p, const PlateMode& q) {
+        return p.mode.freq < q.mode.freq;
+    });
+    return modes;
+}
+
+std::vector<Mode> plate_ss_modes(double a, double b, double thickness,
+                                 const Material& mat, double tan_phi, double x,
+                                 double y, double f_max, double* mass_out) {
+    std::vector<Mode> modes;
+    for (const PlateMode& p : plate_ss_modes_mn(a, b, thickness, mat, tan_phi, x, y, f_max))
+        modes.push_back(p.mode);
+    if (mass_out) *mass_out = mat.rho * a * b * thickness;
     return modes;
 }
 
@@ -273,8 +289,63 @@ Body box_body(double a, double b_, double c, const std::string& material_name,
     // a box keeps the 10 kHz cap: a thin sheet-metal bottom has dozens of
     // modes above it, which a slide drove into a 14 kHz hiss (metal box slide
     // references fall 35-50 dB by 9-18 kHz)
-    b.modes = plate_ss_modes(a, b_, wall, mat, loss, contact_x, contact_y,
-                             kPlateModeFMaxLarge, nullptr);
+    // The bottom panel's modes, coupled to the top panel through the air
+    // shut inside. A mode with a net volume change (m and n odd) squeezes the
+    // air: a spring K = rho_0 c^2 V_mn^2 / V_box between the two faces, with
+    // V_mn = 8 a b / (pi^2 m n) the volume swept per unit of the mode shape
+    // 2 sin sin. The two faces then move together as two modes:
+    //  - in phase (no volume change): the panel's own frequency, radiating as
+    //    the plate does;
+    //  - breathing (both faces out, then in): f^2 = f_p^2 + 2 K / (4 pi^2 M),
+    //    the hollow tone of an empty box, radiating as a pulsating volume.
+    // Both have twice the drive-point mass (two faces move). For two recorded
+    // cardboard boxes (57 x 46 x 31 cm and 38 x 28 x 15 cm, 4 mm board) this
+    // puts the breathing mode at 172 and 274 Hz; the recordings peak at 179
+    // and 287 Hz. The side walls are left rigid. The pressure is uniform only
+    // below the box's first air resonance c / (2 L), so only those modes split.
+    // Cardboard only, for now: the same holds for any closed box, but a tin
+    // box then booms at its breathing mode for 0.4 s, and its sound was
+    // matched to tin-box recordings without it (not re-checked).
+    const bool cavity = mat.name == "cardboard" && c > 0.0;
+    const double V_box = a * b_ * c;
+    const double f_air = kCAir / (2.0 * std::max(a, std::max(b_, c)));
+    const double K_over_M = kRhoAir * kCAir * kCAir / (V_box * mat.rho * a * b_ * wall);
+    for (const PlateMode& p : plate_ss_modes_mn(a, b_, wall, mat, loss, contact_x, contact_y,
+                                                kPlateModeFMaxLarge)) {
+        const bool odd = p.m % 2 == 1 && p.n % 2 == 1;
+        const double V_mn = odd ? 8.0 * a * b_ / (kPi * kPi * p.m * p.n) : 0.0;
+        // drive-point mass M / phi^2 -> phi = sqrt(M / mass)
+        const double phi = std::sqrt(mat.rho * a * b_ * wall / p.mode.mass);
+        Mode panel = p.mode;
+        panel.sweep = V_mn / phi;
+        // a line force along the edge y = 0... b at x = d: the mode shape's
+        // mean there, 2 sin(m pi d / a) 2 / (n pi) (n odd), over phi
+        if (p.n % 2 == 1)
+            panel.edge = std::abs(2.0 * std::sin(p.m * kPi * kBoxEdgeDrive / a) * 2.0 / (p.n * kPi)) / phi;
+        const double w_p = 2.0 * kPi * p.mode.freq;
+        const double w_air2 = 2.0 * K_over_M * V_mn * V_mn;
+        // Only where the air is the main spring (w_air >= w_p): there the
+        // faces breathe together, well above the panel's own mode. Where the
+        // panel is the stiffer part the two faces barely couple and the
+        // panel model stays (a 14.8 cm box, recorded: the breathing mode
+        // would sit 4 % above the panel's, and the split made every measure
+        // of the drop check worse).
+        if (!cavity || !odd || p.mode.freq >= f_air || w_air2 < w_p * w_p) {
+            b.modes.push_back(panel);
+            continue;
+        }
+        const double f_b = std::sqrt(w_p * w_p + w_air2) / (2.0 * kPi);
+        Mode in_phase = panel, breathing = panel;
+        in_phase.mass *= 2.0;
+        breathing.mass *= 2.0;
+        breathing.freq = f_b;
+        breathing.decay = material_damping(f_b, loss);
+        breathing.vol = V_mn / phi;
+        b.modes.push_back(in_phase);
+        b.modes.push_back(breathing);
+    }
+    std::stable_sort(b.modes.begin(), b.modes.end(),
+                     [](const Mode& p, const Mode& q) { return p.freq < q.freq; });
     b.mat = mat;
     b.area = a * b_;
     b.contact_radius = 0.0;
@@ -347,14 +418,24 @@ void SoundingBody::setup(const Body& body, double fs) {
     weighted.reserve(body.modes.size());
     for (std::size_t i = 0; i < body.modes.size(); ++i) {
         const Mode& m = body.modes[i];
+        Mode q = m;
+        if (m.vol > 0.0) {
+            // a breathing mode: a pulsating volume Q = vol * v on the floor
+            // (or both faces in free air), p = rho_0 f Q / r; it radiates
+            // W = rho c k^2 Q^2 / 2 pi, a decay of W / 2E = rho c k^2 vol^2 / 4 pi m
+            const double k = 2.0 * kPi * m.freq / kCAir;
+            q.gain = m.gain * mode_sign(i) * kRhoAir * m.freq * m.vol / kRListen;
+            q.decay += kRhoAir * kCAir * k * k * m.vol * m.vol / (4.0 * kPi * m.mass);
+            weighted.push_back(q);
+            continue;
+        }
         double sig = sigma_of(body, m.freq);
         const double s_rad = body.rad.plate ? body.area : compact_radiating_area(body.area);
         double w = velocity_to_pressure(sig, s_rad);
-        Mode q = m;
         // each mode reaches the listener with its own sign (energy = sum of
         // modal powers), and loses the energy it radiates (radiation damping
         // rho c sigma S / 2M) -- proto bodies.body_sound
-        q.gain = mode_sign(i) * w * std::sqrt(m.mass / body.mass);
+        q.gain = m.gain * mode_sign(i) * w * std::sqrt(m.mass / body.mass);
         q.decay += kRhoAir * kCAir * sig * s_rad / (2.0 * body.mass);
         weighted.push_back(q);
     }
@@ -363,7 +444,8 @@ void SoundingBody::setup(const Body& body, double fs) {
     // plates add their forced radiation p = rho_0 F / (2 pi r rho_s), coherent
     // with the force, low-passed at coincidence (proto bodies.forced_radiation)
     forced_gain_ = 0.0;
-    if (body.rad.plate) {
+    // (none when the force goes in at stiff edges: rigid_contact)
+    if (body.rad.plate && !body.rigid_contact) {
         const double rho_bare = body.rad.phys.rho * body.rad.h;
         const double rho_s = rho_bare + body.rad.added_areal_mass;
         forced_gain_ = kRhoAir / (2.0 * kPi * kRListen * rho_s);

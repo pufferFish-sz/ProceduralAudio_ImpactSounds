@@ -1685,10 +1685,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProcAudio.SoundBody
   displayName: Rug
   description:
-    shape: 3
-    material: 2
-    size: 2.4
-    thickness: 0
+    shape: 4
+    material: 7
+    size: 4
+    thickness: 0.3
     mount: 3
     hit: 0.3
     finish: 3
@@ -1700,6 +1700,7 @@ MonoBehaviour:
       Data4: 0
     Path: 
   maxBallSpin: 1000
+  liesOn: {fileID: 593237786}
 --- !u!23 &395166086
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3723,8 +3724,8 @@ MonoBehaviour:
     m_LineSpacing: 1
   m_Text: "WASD move \xB7 Shift run \xB7 Space jump\nLeft click: pick up / drop \xB7
     Right click: throw\nWheel: hold distance \xB7 aim at the floor while holding
-    to slide\nWalk into boxes to push them \xB7 R: reset objects\nTab / Esc: cursor
-    for this panel \xB7 click the scene to look"
+    to slide\nWalk into boxes to push them \xB7 R: reset objects\nTab: cursor
+    for this panel \xB7 click the scene to look \xB7 Esc: quit"
 --- !u!1 &882811344
 GameObject:
   m_ObjectHideFlags: 0
@@ -6245,6 +6246,7 @@ MonoBehaviour:
       Data4: 0
     Path: 
   maxBallSpin: 1000
+  liesOn: {fileID: 593237786}
 --- !u!23 &1450971775
 MeshRenderer:
   m_ObjectHideFlags: 0

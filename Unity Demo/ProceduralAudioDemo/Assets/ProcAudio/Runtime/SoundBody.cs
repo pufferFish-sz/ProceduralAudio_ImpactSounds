@@ -48,17 +48,53 @@ namespace ProcAudio
                  "rolling at v needs v / r: a 5 cm ball at 10 m/s spins at 400 rad/s.")]
         public float maxBallSpin = 1000f;
 
+        [Tooltip("A covering (a rug, a plate) lying on this surface: contacts with that surface inside " +
+                 "this body's footprint count as contacts with this body. A rug's collider is thin, so " +
+                 "an object landing on it also touched the floor below, and every drop on the rug " +
+                 "played the floor's hard click as well.")]
+        public SoundBody liesOn;
+
+        /// <summary>Coverings in the scene (bodies with liesOn set).</summary>
+        public static readonly System.Collections.Generic.List<SoundBody> Coverings =
+            new System.Collections.Generic.List<SoundBody>();
+        Collider[] colliders;
+
+        /// <summary>True if a point lies over this body's footprint (its colliders' world bounds, in
+        /// the horizontal plane), no higher than a little above its top.</summary>
+        public bool Covers(Vector3 p)
+        {
+            if (colliders == null) return false;
+            foreach (var c in colliders)
+            {
+                if (c == null || !c.enabled) continue;
+                var b = c.bounds;
+                if (p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z && p.y <= b.max.y + 0.05f)
+                    return true;
+            }
+            return false;
+        }
+
         void Awake()
         {
             Body = GetComponent<Rigidbody>();
+            colliders = GetComponentsInChildren<Collider>();
             if (Body != null && description.shape == PaShape.Ball)
                 Body.maxAngularVelocity = maxBallSpin;
             startPos = transform.position;
             startRot = transform.rotation;
         }
 
-        void OnEnable() => ContactAudioManager.Bodies.Add(this);
-        void OnDisable() => ContactAudioManager.Bodies.Remove(this);
+        void OnEnable()
+        {
+            ContactAudioManager.Bodies.Add(this);
+            if (liesOn != null) Coverings.Add(this);
+        }
+
+        void OnDisable()
+        {
+            ContactAudioManager.Bodies.Remove(this);
+            Coverings.Remove(this);
+        }
 
         // Only bodies with a Rigidbody receive these; static surfaces are found
         // through the collider of the other side.

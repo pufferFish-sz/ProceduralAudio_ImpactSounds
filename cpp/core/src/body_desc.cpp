@@ -19,6 +19,13 @@ constexpr double kRestLoss = 0.10;    // resting on a face (scenes/drag.CONTACT_
 // contact touches them at a face, and a slid brick rings with Q ~ 150-250
 // (brick_small.wav: peaks ~23 Hz wide at 3.6-15 kHz). Fit; plates keep kRestLoss.
 constexpr double kBlockRestLoss = 0.002;
+// Contact modulus of a cardboard box's edge as it lands (add_box_contact):
+// corrugated board crushes there, far softer than its liners' 1.7 GPa. Set so
+// that the recorded 14.8 cm box (whose level the panel landing matches on the
+// bamboo, steel and glass boards) lands as loud on its edges: 0.3, 2 and
+// 1.3 x 10^8 Pa on those boards; a 1.6-2.2 ms landing. With 1.7 GPa the
+// landing was 5-6 dB too loud.
+constexpr double kBoxEdgeE = 1e8;
 // A panel RESTING on a support (a cutting board on a table, a plate on the
 // floor) lies on a thin springy, lossy layer (air film + contact). Two
 // effects, fitted to the drop recordings (proto/analysis/drop_grid.py):
@@ -271,6 +278,25 @@ void add_box_contact(Body& box) {
     add_contact_damping(box, box_contact_loss(box.mat));
     const double d = box_rest_decay(box.mat);
     for (Mode& m : box.modes) m.decay += d;
+    // A box whose faces are so soft that the air inside is their main spring
+    // (box_body gave it breathing modes: large cardboard boxes) lands on its
+    // walls' edges: they stop it, and its faces flex on by their own inertia.
+    // With the bottom panel's modes in the contact instead, the box sank into
+    // the middle of its own panel: a 57 cm cardboard box's landing lasted
+    // 30 ms, a soft rubbery thud (the recorded boxes land sharply and boom).
+    // Each face mode is then driven by the box's deceleration a = F / M
+    // acting on the top face (the bottom one lies on the floor): a modal
+    // force a rho h V_mn instead of F phi at the contact point, a weight
+    // rho h sweep / M. Only modes that sweep a volume (m, n odd) are driven.
+    // Other boxes keep landing on their bottom panel: a tin box touches down
+    // at a few points and rings (matched to its recordings that way), a 12 mm
+    // wooden box's landing is short anyway (2.6 ms), and a small cardboard
+    // box (14.8 cm, recorded) was matched that way too.
+    bool breathes = false;
+    for (const Mode& m : box.modes) breathes = breathes || m.vol > 0.0;
+    if (!breathes || !box.rad.plate || box.mass <= 0.0) return;
+    box.rigid_contact = true;
+    box.landing_E = kBoxEdgeE;
 }
 
 bool is_solid_block(const BodyDesc& d) {
@@ -406,8 +432,7 @@ double flores_mu(double e, double v) {
 double pair_mu(const Body& o, const Body& t, double e_target, double fs, double v,
                 double* e_achieved) {
     const double k = impact_stiffness(o, t), m = pair_effective_mass(o, t);
-    std::vector<Mode> modes = o.modes;
-    modes.insert(modes.end(), t.modes.begin(), t.modes.end());
+    const std::vector<Mode> modes = contact_modes(o, t);
     auto rebound = [&](double mu) {
         return std::max(0.0, -simulate_impact_implicit(m, v, k, 1.5, mu * k, modes, fs).v_out) / v;
     };

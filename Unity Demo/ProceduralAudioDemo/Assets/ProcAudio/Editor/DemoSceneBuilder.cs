@@ -83,13 +83,15 @@ namespace ProcAudio.EditorTools
             // ---------------------------------------------------------- fixed surfaces
             var fixtures = new GameObject("Surfaces").transform;
             Patch("Rug", fixtures, new Vector3(-4.5f, 0.006f, 1.5f), new Vector3(3f, 0.012f, 2f),
-                  BodyDescription.Make(PaShape.Panel, PaMaterial.Wood, 2.4f, PaMount.BuiltIn, PaFinish.Carpeted),
+                  // carpet on the concrete slab it lies on (not on a wooden panel, which
+                  // boomed: a drop on the rug was louder than one on the bare floor)
+                  BodyDescription.Make(PaShape.Ground, PaMaterial.Concrete, 4f, PaMount.BuiltIn, PaFinish.Carpeted, 0.3f),
                   new LookSpec { pattern = SurfacePattern.Carpet, color = new Color(0.62f, 0.2f, 0.18f), smoothness = 0f, metersPerTile = 0.5f },
-                  Phys("Rug", 0.95f, 0f));
+                  Phys("Rug", 0.95f, 0f), floorSurf);
             Patch("Steel plate", fixtures, new Vector3(4.5f, 0.004f, 1.5f), new Vector3(2f, 0.008f, 2f),
                   BodyDescription.Make(PaShape.Panel, PaMaterial.Metal, 2f, PaMount.BuiltIn, PaFinish.Bare, 0.008f),
                   new LookSpec { pattern = SurfacePattern.Brushed, color = new Color(0.72f, 0.74f, 0.78f), smoothness = 0.65f, metallic = 0.9f, metersPerTile = 1f },
-                  Phys("Steel plate", 0.35f, 0.25f));
+                  Phys("Steel plate", 0.35f, 0.25f), floorSurf);
 
             // table: one surface (the top rings; the legs count as the table too)
             var table = new GameObject("Wooden table").transform;
@@ -189,12 +191,13 @@ namespace ProcAudio.EditorTools
             return go;
         }
 
-        static void Patch(string name, Transform parent, Vector3 pos, Vector3 scale, BodyDescription d, LookSpec look, PhysicsMaterial pm)
+        static void Patch(string name, Transform parent, Vector3 pos, Vector3 scale, BodyDescription d, LookSpec look, PhysicsMaterial pm, SoundBody liesOn)
         {
             var go = Box(name, parent, pos, scale, Mat(name, look.color, look.smoothness, look.metallic));
             var s = go.AddComponent<SoundBody>();
             s.displayName = name;
             s.description = d;
+            s.liesOn = liesOn;   // floor contacts under it count as its own
             go.AddComponent<SurfaceLook>().look = look;
             go.GetComponent<Collider>().sharedMaterial = pm;
         }
@@ -369,7 +372,7 @@ namespace ProcAudio.EditorTools
                 "Left click: pick up / drop · Right click: throw\n" +
                 "Wheel: hold distance · aim at the floor while holding to slide\n" +
                 "Walk into boxes to push them · R: reset objects\n" +
-                "Tab / Esc: cursor for this panel · click the scene to look",
+                "Tab: cursor for this panel · click the scene to look · Esc: quit",
                 13, FontStyle.Normal, 96f);
             hud.hintText.color = new Color(0.8f, 0.85f, 0.9f);
 

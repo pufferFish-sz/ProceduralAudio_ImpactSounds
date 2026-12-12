@@ -61,6 +61,17 @@ struct Body {
     double area = 0.0;         // m^2, radiating area
     double contact_radius = 0.0;  // m; <= 0 = flat
     bool fixed = false;        // floors: no rigid click
+    // The contact meets this body where it is stiff, so its modes ring from
+    // the force but do not soften the contact (contact_modes): a hollow box
+    // landing on a floor stops on its walls' edges, not on the middle of its
+    // bottom panel (add_box_contact).
+    bool rigid_contact = false;
+    // The modes then ring from the box's deceleration: each one weighted by
+    // rho h sweep / M (ContactVoice keeps a separate set of modes for that,
+    // so slides still drive the panel at the contact point), and the contact
+    // stiffness uses this modulus (Pa, 0 = the material's): the crushable
+    // edge it lands on.
+    double landing_E = 0.0;
     Radiator rad;
     // rigid-body geometry for drops: a ball rebounds, a box rocks on its
     // edges (Housner). box_size = full extents a x b x c (c = height).
@@ -75,6 +86,11 @@ struct Body {
 // (a 3 m wooden ramp ~1200): it keeps the old 10 kHz cap, so its cost per
 // voice stays where it was. Mode count below f: N = S f sqrt(rho h / D) / 2.
 constexpr double kPlateModeFMax = 20000.0, kPlateModeFMaxLarge = 10000.0;
+// How far in from a box face's fold its landing force acts (m): the fold is
+// not a perfect hinge, so a box landing on one edge drives its faces as a
+// line force this close to the edge (Mode::edge). Rings the higher face modes
+// that a flat landing (deceleration only) leaves silent.
+constexpr double kBoxEdgeDrive = 0.02;
 constexpr double kPlateModeBudget = 400.0;
 double plate_mode_fmax(double a, double b, double thickness, const Material& mat);
 

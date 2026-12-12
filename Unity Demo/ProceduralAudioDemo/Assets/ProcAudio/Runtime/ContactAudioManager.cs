@@ -420,6 +420,13 @@ namespace ProcAudio
             }
             Vector3 point = cbuf[best].point;
             Vector3 normal = cbuf[best].normal.sqrMagnitude > 1e-8f ? cbuf[best].normal.normalized : Vector3.up;
+            // A thin covering (rug, plate) on the floor: an object on it touches the floor
+            // below too. Inside the covering's footprint that is a contact with the covering,
+            // so both reports become one pair (one impact, one roll), not a rug thud plus a
+            // concrete click.
+            if (!other.IsDynamic)
+                foreach (var cov in SoundBody.Coverings)
+                    if (cov.liesOn == other && cov.Covers(point)) { other = cov; break; }
 
             var key = new PairKey(self, other);
             if (enter)

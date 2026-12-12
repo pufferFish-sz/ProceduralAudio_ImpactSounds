@@ -15,7 +15,7 @@ This is a master's thesis project at Carnegie Mellon University (2026–27).
 
 ## Demo video
 
-[![Procedural contact audio: Unity demo (watch on YouTube)](https://img.youtube.com/vi/yO-YJDNprkA/hqdefault.jpg)(https://www.youtube.com/watch?v=Y0EIFlUERA4)]
+[![Procedural contact audio: Unity demo (watch on YouTube)](https://img.youtube.com/vi/Y0EIFlUERA4/hqdefault.jpg)](https://youtu.be/Y0EIFlUERA4)
 
 The [Unity demo](Unity%20Demo/README.md) in action: impacts, drops, rolling and
 sliding, all synthesized live from the game's physics through the FMOD plug-in.

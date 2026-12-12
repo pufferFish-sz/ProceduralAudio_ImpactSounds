@@ -11,7 +11,8 @@ namespace ProcAudio
     /// <summary>
     /// The demo's overlay: floor-surface dropdown, FMOD master volume, what the
     /// object under the crosshair is doing, and an event log.
-    ///   Tab / Esc  free the cursor for the panel (click the scene to look again)
+    ///   Tab        free the cursor for the panel (click the scene to look again)
+    ///   Esc        quit (in a build; in the editor it frees the cursor, as Tab)
     ///   1..9       floor surface          R  reset objects
     ///   M          surface data for slides (A/B): Tuned presets, Measured
     ///              roughness, Measured with the slide level matched to Tuned
@@ -83,8 +84,17 @@ namespace ProcAudio
             var mouse = Mouse.current;
             if (kb != null)
             {
-                if (kb.tabKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame)
+                if (kb.tabKey.wasPressedThisFrame)
                     SetLook(!FirstPersonController.LookEnabled);
+                if (kb.escapeKey.wasPressedThisFrame)
+                {
+#if UNITY_EDITOR
+                    // in the editor Esc frees the cursor (Application.Quit does nothing in Play mode)
+                    SetLook(!FirstPersonController.LookEnabled);
+#else
+                    Application.Quit();   // a build: Esc leaves the demo
+#endif
+                }
                 if (floor != null)
                 {
                     for (int i = 0; i < Mathf.Min(9, floor.options.Count); ++i)

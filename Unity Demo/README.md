@@ -8,7 +8,7 @@ a slide.
 
 Open `Assets/Scenes/ImpactDemo.unity` and press Play. At start the contact
 manager plays silent instances that build the plug-in's rolling and sliding
-tables (about 13 s; the HUD shows "Warming up… N left", then the log prints
+tables (about 23 s; the HUD shows "Warming up… N left", then the log prints
 "Warm-up done in X s").
 
 ## Controls
@@ -25,7 +25,8 @@ tables (about 13 s; the HUD shows "Warming up… N left", then the log prints
 | 1–7 or the dropdown | ground surface: polished concrete (30 cm slab), wood, varnished wood, tiles, carpet, stone, steel deck |
 | R | reset all objects |
 | M | slide surfaces, for A/B listening: Tuned presets (by ear) → Measured roughness → Measured, level matched. The HUD shows which is active |
-| Tab / Esc | free the cursor for the panel; click the scene to look again |
+| Tab | free the cursor for the panel; click the scene to look again |
+| Esc | quit the demo (in a build; in the Unity Editor it frees the cursor, as Tab) |
 
 ### A/B: tuned vs measured surface roughness
 
@@ -67,7 +68,7 @@ barely attenuated at room distances and then fell off fast.
 
 | parameter | values | drives |
 |---|---|---|
-| Motion | Impact, Roll, Slide | Game Motion (overrides the Motion dropdown), and Level (0 / +35 / +20 dB; Slide was +50, which put slides on concrete as loud as the drops) |
+| Motion | Impact, Roll, Slide | Game Motion (overrides the Motion dropdown), and Level (0 / +35 / +20 dB; Slide was +50, which put slides on concrete as loud as the drops). The three cardboard boxes' impacts are 3 dB lower (an optional 7th column of OBJECTS in the event script) |
 | Speed | m/s, 0–20 | hit speed, or rolling / slip speed. The game caps a hit at 20 m/s, but at 10 m/s when glass or ceramic is involved (a glass object, or the tiled floor), so hard throws of those stay at the level they had |
 | Held | Free, Held | Game Obj Mount |
 | Target Shape | Ball, Stick, Box, Panel, Ground | Game Target |
@@ -83,6 +84,13 @@ dropdowns are driven through the plug-in's v2.5 "Game" floats (−1 = off, else
 the dropdown index). Two other quirks shape the automation the script writes:
 - A labeled parameter holds the value of the point at or below it, so every
   label has its own automation point.
+- A labeled parameter's maximum is exclusive: the script sets it to the number
+  of labels. Until 2026-12-09 it was one less, and the runtime clamped every
+  last label to the one before it. Ground became Panel, Built-in became
+  Resting, Carpeted became Tiled, ceramic became concrete, Held became Free,
+  and Slide became Roll, playing at Roll's +35 dB instead of +20. Checked
+  offline by rendering the events through the banks and reading the
+  plug-in's play log.
 - On a dial with a breakpoint curve (Speed, Tgt Size, Tgt Thickness), Studio
   interpolates in dial-position space, so there is a point at every
   breakpoint.
@@ -167,14 +175,23 @@ What `ContactAudioManager` does:
 
 - **Warm-up.** A new pair's rolling and sliding tables take 0.5–1.5 s to
   build, and the plug-in keeps them for the whole run. At start the manager
-  plays silent Speed-0 instances against the floor first, then the walls,
-  table and ramp, 6 at a time, each for 1.5 s. Only one instance is queued
-  for each set of tables. Objects and surfaces that share tables share it:
-  a box slides on the same tables held or free, and the three cardboard boxes
-  share theirs, as do the table and ramp (both varnished wood). So the scene
-  needs 51 instances instead of 104: the floor, the walls (rough concrete) and
-  the table and ramp each need their own 17. Selecting a floor warms only
-  the tables it still lacks; a floor selected before costs nothing.
+  plays silent Speed-0 instances against the floor first, then the other
+  fixed surfaces (walls, rug, steel plate, table, ramp), 6 at a time, each for
+  1.5 s. Only one instance is queued for each set of tables. Objects and
+  surfaces that share tables share it: a box slides on the same tables held
+  or free, and the three cardboard boxes share theirs, as do the table and
+  ramp (both varnished wood). So the scene needs 85 instances instead of 156:
+  the floor, the walls (rough concrete), the rug, the steel plate, and the
+  table and ramp each need their own 17. Selecting a floor warms only the
+  tables it still lacks; a floor selected before costs nothing.
+- **Coverings.** The rug and the steel plate lie on the floor (`liesOn`). Their
+  colliders are thin, so an object on them also touches the floor below; such
+  floor contacts inside a covering's footprint count as contacts with the
+  covering. Before, every drop on the rug also played the floor's hard click.
+  The rug is described as carpet on the concrete slab it lies on (Ground,
+  concrete, 30 cm, Carpeted). Described as carpet on a wooden panel (the
+  "Carpet (on wood)" floor), its drops boomed louder than drops on the bare
+  floor.
 
 The HUD counts the instances made, so churn shows up there.
 

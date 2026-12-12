@@ -75,8 +75,23 @@ double hertz_contact_time(double m, double k, double v);
 struct Mode {
     double freq = 0.0;    // Hz
     double decay = 0.0;   // 1/s, envelope ~ exp(-decay t)
-    double gain = 1.0;    // output weight
+    // Before SoundingBody::setup: how strongly the contact force drives the
+    // mode, relative to a force at the contact point (1). setup() multiplies
+    // it into the output weight.
+    double gain = 1.0;
     double mass = 0.05;   // kg, modal mass at the contact point
+    // m^3 of air the body pushes out per m of contact-point displacement.
+    // Nonzero: the mode radiates as a monopole (a box breathing in and out,
+    // bodies.cpp box_body), not with the body's radiation efficiency.
+    double vol = 0.0;
+    // m^3 per m of contact-point displacement: the volume the mode's shape
+    // sweeps on one face (plate modes with m and n odd, else 0). How the mode
+    // is driven when its supports are shaken instead (add_box_contact).
+    double sweep = 0.0;
+    // Drive weight, relative to a force at the contact point, of the same
+    // force spread along one edge of the face, kBoxEdgeDrive in from its fold
+    // (a box landing on one edge first: add_box_contact).
+    double edge = 0.0;
 };
 
 inline double material_damping(double freq, double tan_phi) {

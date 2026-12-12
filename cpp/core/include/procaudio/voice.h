@@ -28,6 +28,10 @@ double calibrate_mu(const Body& object, const Body& floor, double v_in,
 // edge radius, proto contact.render_contact default).
 double impact_stiffness(const Body& object, const Body& floor);
 
+// The modes that yield in the contact solve: both bodies' modes, except a
+// body with rigid_contact.
+std::vector<Mode> contact_modes(const Body& a, const Body& b);
+
 // Restitution presets by material (proto bodies.RESTITUTION; cardboard
 // added: soft, lossy).
 double restitution_of(const Material& m);
@@ -111,6 +115,10 @@ private:
     double fs_ = 48000.0;
     Body object_, floor_;
     SoundingBody obj_snd_, floor_snd_;
+    // object.rigid_contact: impacts ring these (landing weights), roll and
+    // slide forces obj_snd_
+    SoundingBody obj_land_snd_;
+    bool land_split_ = false;
     std::unique_ptr<RollExciter> roll_;
     std::unique_ptr<SlideExciter> slide_;
     Motion motion_ = Motion::None;

@@ -9,6 +9,11 @@ namespace pa {
 double impact_stiffness(const Body& object, const Body& floor) {
     double r_obj = object.contact_radius > 0.0 ? object.contact_radius : 0.003;
     double inv_r = 1.0 / r_obj + (floor.contact_radius > 0.0 ? 1.0 / floor.contact_radius : 0.0);
+    if (object.rigid_contact && object.landing_E > 0.0) {   // a box's edge
+        Material edge = object.mat;
+        edge.E_contact = object.landing_E;
+        return hertz_stiffness(edge, floor.mat, 1.0 / inv_r);
+    }
     return hertz_stiffness(object.mat, floor.mat, 1.0 / inv_r);
 }
 
@@ -32,16 +37,17 @@ double pair_effective_mass(const Body& mover, const Body& target) {
     return m1 * m2 / (m1 + m2);
 }
 
-static std::vector<Mode> joined_modes(const Body& a, const Body& b) {
-    std::vector<Mode> m = a.modes;
-    m.insert(m.end(), b.modes.begin(), b.modes.end());
+std::vector<Mode> contact_modes(const Body& a, const Body& b) {
+    std::vector<Mode> m;
+    if (!a.rigid_contact) m = a.modes;
+    if (!b.rigid_contact) m.insert(m.end(), b.modes.begin(), b.modes.end());
     return m;
 }
 
 double calibrate_mu(const Body& object, const Body& floor, double v_in, double fs,
                     double e_target) {
     const double k = impact_stiffness(object, floor);
-    const std::vector<Mode> modes = joined_modes(object, floor);
+    const std::vector<Mode> modes = contact_modes(object, floor);
     auto err = [&](double mu) {
         ImpactResult r = simulate_impact_implicit(object.mass, v_in, k, 1.5, mu * k,
                                                   modes, fs, 0.01);
@@ -120,7 +126,28 @@ void ContactVoice::prepare(double fs, const Body& object, const Body& floor) {
     fs_ = fs;
     object_ = object;
     floor_ = floor;
-    obj_snd_.setup(object_, fs);
+    land_split_ = object_.rigid_contact;
+    if (land_split_) {
+        // impacts: the box stops on its edges and its faces ring from the
+        // deceleration (landing weights; no drive-point forced radiation)
+        Body land = object_;
+        land.modes.clear();
+        const double rho_h = object_.rad.phys.rho * object_.rad.h;
+        for (const Mode& m : object_.modes) {
+            Mode q = m;
+            // deceleration on the faces + the force entering at one edge
+            q.gain = rho_h * m.sweep / object_.mass + m.edge;
+            if (q.gain <= 0.0) continue;
+            land.modes.push_back(q);
+        }
+        obj_land_snd_.setup(land, fs);
+        // roll and slide forces still act on the bottom panel at a point
+        Body point = object_;
+        point.rigid_contact = false;
+        obj_snd_.setup(point, fs);
+    } else {
+        obj_snd_.setup(object_, fs);
+    }
     floor_snd_.setup(floor_, fs);
     // 80 ms smoother: a roll/slide starts like a push, not a kick (a faster
     // start gives the profile force an acceleration transient that sounds
@@ -129,7 +156,7 @@ void ContactVoice::prepare(double fs, const Body& object, const Body& floor) {
     smooth_.reset(0.0);
     impact_buf_.assign(static_cast<std::size_t>(fs) + 1, 0.0);   // 1 s ahead
     impact_pos_ = 0;
-    contact_modes_ = joined_modes(object_, floor_);
+    contact_modes_ = contact_modes(object_, floor_);
     k_impact_ = impact_stiffness(object_, floor_);
     m_eff_ = pair_effective_mass(object_, floor_);
     // Two free bodies are pushed apart, so their rigid-body clicks have
@@ -239,6 +266,7 @@ void ContactVoice::process_stems(double* obj_out, double* floor_out, int n,
     // (SoundingBody::process_block: state in registers, ~4x faster).
     constexpr int kBlock = 256;
     double F[kBlock], Ff[kBlock];   // force on the object, force on the floor
+    double Fi[kBlock], land[kBlock];   // land_split_: the impact part of F
     const std::size_t nb = impact_buf_.size();
     for (int done = 0; done < n; done += kBlock) {
         const int m = std::min(kBlock, n - done);
@@ -249,18 +277,28 @@ void ContactVoice::process_stems(double* obj_out, double* floor_out, int n,
                 --n_sched_;
             }
             double v = speed ? speed[done + i] : smooth_.process(target_);
-            double f = impact_buf_[impact_pos_];
+            const double imp = impact_buf_[impact_pos_];
             impact_buf_[impact_pos_] = 0.0;
             impact_pos_ = (impact_pos_ + 1) % nb;
-            if (motion_ == Motion::Roll && roll_) f += roll_->process(std::abs(v));
+            const double r = (motion_ == Motion::Roll && roll_) ? roll_->process(std::abs(v)) : 0.0;
+            const double f = imp + r;
             const double s = (motion_ == Motion::Slide && slide_) ? slide_->process(v) : 0.0;
-            F[i] = f + s;
             Ff[i] = f + (slide_iso_on_ ? slide_iso_.process(s) : s);
+            if (land_split_) {   // the impact rings the landing modes
+                Fi[i] = imp;
+                F[i] = r + s;
+            } else {
+                F[i] = f + s;
+            }
             ++now_;
         }
         double* ob = obj_out + done;
         double* fl = floor_out + done;
         obj_snd_.process_block(F, ob, m, -1.0);
+        if (land_split_) {
+            obj_land_snd_.process_block(Fi, land, m, -1.0);
+            for (int i = 0; i < m; ++i) ob[i] += land[i];
+        }
         floor_snd_.process_block(Ff, fl, m, +1.0);
         if (tgt_delay_ > 0.0) {   // fractional delay, linear interpolation
             const int di = static_cast<int>(tgt_delay_);

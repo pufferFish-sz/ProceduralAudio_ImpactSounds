@@ -16,7 +16,8 @@
 //   Target Mount      Free | Held | Resting | Built-in           -> Tgt Mount
 //   Target Size       m (0.005..20)                              -> Tgt Size
 //   Target Thickness  m (0 = auto, ..0.3)                        -> Tgt Thickness
-// Level follows Motion: Impact 0 dB, Roll +35, Slide +20. Rolling and sliding
+// Level follows Motion: Impact 0 dB (plus the object's own impact level, if
+// OBJECTS gives one), Roll +35, Slide +20. Rolling and sliding
 // are physically much quieter than impacts (a slide's rms sits 44-56 dB under
 // a drop's peak at 1 m); Slide was +50, which put slides on concrete as loud as
 // the drops (2026-11-21). +20 leaves them 25-35 dB under, as heard in a room.
@@ -37,7 +38,8 @@ var BALL = 0, STICK = 1, BOX = 2;
 var METAL = 0, GLASS = 1, WOOD = 2, PLASTIC = 3, RUBBER = 4, STONE = 5, CARDBOARD = 6;
 
 var OBJECTS = [
-    // name,             shape, material,  size (m), thickness (m, 0 auto), hit
+    // name,             shape, material,  size (m), thickness (m, 0 auto), hit,
+    //                   impact level (dB, optional, added to Impact's 0 dB)
     ["Steel Ball",        BALL,  METAL,     0.06,  0,    0.3],
     ["Glass Ball",        BALL,  GLASS,     0.05,  0,    0.3],
     ["Wooden Ball",       BALL,  WOOD,      0.10,  0,    0.3],
@@ -47,9 +49,11 @@ var OBJECTS = [
     ["Tin Box",           BOX,   METAL,     0.15,  0,    0.3],
     ["Wooden Box",        BOX,   WOOD,      0.20,  0,    0.3],
     ["Plastic Crate",     BOX,   PLASTIC,   0.35,  0,    0.3],
-    ["Cardboard Box S",   BOX,   CARDBOARD, 0.40,  0,    0.3],
-    ["Cardboard Box M",   BOX,   CARDBOARD, 0.50,  0,    0.3],
-    ["Cardboard Box L",   BOX,   CARDBOARD, 0.60,  0,    0.3],
+    // cardboard: -3 dB on landings, by ear (2026-12-09). The edge landing and
+    // trapped-air boom made them 11-13 dB louder than before.
+    ["Cardboard Box S",   BOX,   CARDBOARD, 0.40,  0,    0.3, -3],
+    ["Cardboard Box M",   BOX,   CARDBOARD, 0.50,  0,    0.3, -3],
+    ["Cardboard Box L",   BOX,   CARDBOARD, 0.60,  0,    0.3, -3],
     ["Wooden Stick",      STICK, WOOD,      0.60,  0.03, 0.8],
 ];
 
@@ -113,7 +117,8 @@ var AUTOMATION = [
     ["Tgt Size", "Target Size", dialPoints(SIZE_VALS)],
     ["Tgt Thickness", "Target Thickness", dialPoints(THICK_VALS)],
     ["Speed", "Speed", dialPoints(SPEED_VALS)],
-    ["Level", "Motion", labelPoints(3, function (i) { return [0, 35, 20][i]; })],
+    // (per object: its impact level, OBJECTS column 7)
+    ["Level", "Motion", function (o) { return labelPoints(3, function (i) { return [o[6] || 0, 35, 20][i]; }); }],
     ["Surface Data", "Surface Data", labelPoints(3, same)],
 ];
 
@@ -178,9 +183,13 @@ function ensurePresets() {
             gp.presetOwner.folder = folder;
             log("preset created: " + def.name);
         }
-        // an existing preset keeps its GUID; its range follows the definition
+        // an existing preset keeps its GUID; its range follows the definition.
+        // A labeled parameter's maximum is EXCLUSIVE (the runtime reports and clamps
+        // to maximum - 1): it must be the number of labels, def.max + 1. With def.max
+        // the game's last label played the one before it (2026-12-09: Ground ->
+        // Panel, Built-in -> Resting, Carpeted -> Tiled, Slide -> Roll at +35 dB).
         gp.minimum = def.min;
-        gp.maximum = def.max;
+        gp.maximum = def.type === ENUM ? def.max + 1 : def.max;
         if (def.initial !== undefined) gp.initialValue = def.initial;
         out[def.name] = gp;
     });
@@ -262,7 +271,8 @@ function makeEvent(obj, folder, bank, presets) {
     AUTOMATION.forEach(function (a) {
         if (!p[a[0]]) throw new Error("plug-in parameter '" + a[0] + "' missing: FMOD Studio needs procaudio_fmod v2.6+");
         var curve = p[a[0]].addAutomator("value").addAutomationCurve(presets[a[1]]);
-        a[2].forEach(function (pt) { curve.addAutomationPoint(pt[0], pt[1]); });
+        var pts = typeof a[2] === "function" ? a[2](obj) : a[2];
+        pts.forEach(function (pt) { curve.addAutomationPoint(pt[0], pt[1]); });
     });
     log("event: " + ev.getPath());
     return ev;
