@@ -266,6 +266,7 @@ namespace ProcAudio
         readonly Dictionary<PairKey, float> lastContact = new Dictionary<PairKey, float>();
         readonly Dictionary<PairKey, float> lastStart = new Dictionary<PairKey, float>();
         readonly Dictionary<PairKey, (float start, int count)> impactBurst = new Dictionary<PairKey, (float, int)>();
+        readonly Dictionary<(SoundBody, int), FMOD.GUID> motionEvents = new Dictionary<(SoundBody, int), FMOD.GUID>();
         readonly HashSet<PairKey> jammed = new HashSet<PairKey>();
         readonly List<Sustained> fadingOut = new List<Sustained>();   // replaced instances, releasing
         readonly List<PairKey> scratchKeys = new List<PairKey>();
@@ -481,7 +482,7 @@ namespace ProcAudio
             lastImpactSpeed[key] = vn;
             ++impactsThisStep;
 
-            var inst = RuntimeManager.CreateInstance(owner.soundEvent);
+            var inst = CreateFor(owner, IMPACT);
             ++InstancesCreated;
             ++ImpactInstances;
             SetTarget(inst, owner, other);
@@ -718,7 +719,7 @@ namespace ProcAudio
                 s = new Sustained
                 {
                     owner = owner, other = other, motion = motion, held = held, started = now,
-                    inst = RuntimeManager.CreateInstance(owner.soundEvent),
+                    inst = CreateFor(owner, motion),
                 };
                 SetTarget(s.inst, owner, other);
                 s.inst.setParameterByName(P_MOTION, motion);
@@ -792,6 +793,35 @@ namespace ProcAudio
                 s.inst.setVolume(Mathf.Max(0f, s.applied) * g);
             }
             return true;
+        }
+
+        /// <summary>A new instance of the object's event for this motion. Impacts play the
+        /// object's own event (event:/Objects/Impacts/&lt;Name&gt;); rolling and sliding have
+        /// their own events beside that folder (event:/Objects/Rolling/&lt;Name&gt;,
+        /// .../Sliding/&lt;Name&gt;), each routed to its motion's bus, so a sound designer mixes
+        /// a whole kind of motion with one fader in FMOD. Found by path once per object;
+        /// banks without them fall back to the object's event, which then plays every
+        /// motion.</summary>
+        EventInstance CreateFor(SoundBody obj, int motion)
+        {
+            if (motion == IMPACT) return RuntimeManager.CreateInstance(obj.soundEvent);
+            if (!motionEvents.TryGetValue((obj, motion), out var guid))
+            {
+                guid = obj.soundEvent.Guid;
+                string folder = motion == ROLL ? "Rolling/" : "Sliding/";
+                if (RuntimeManager.StudioSystem.getEventByID(guid, out var desc) == FMOD.RESULT.OK &&
+                    desc.getPath(out string path) == FMOD.RESULT.OK)
+                {
+                    int slash = path.LastIndexOf('/');
+                    string dir = path.Substring(0, slash + 1), name = path.Substring(slash + 1);
+                    if (dir.EndsWith("/Impacts/")) dir = dir.Substring(0, dir.Length - "Impacts/".Length);
+                    string p = dir + folder + name;
+                    if (RuntimeManager.StudioSystem.lookupID(p, out var id) == FMOD.RESULT.OK) guid = id;
+                    else Debug.LogWarning($"[ProcAudio] {p} not found: {obj.displayName} plays its {folder.TrimEnd('/').ToLowerInvariant()} from {path}");
+                }
+                motionEvents[(obj, motion)] = guid;
+            }
+            return RuntimeManager.CreateInstance(guid);
         }
 
         static bool Playing(EventInstance inst)
@@ -905,7 +935,7 @@ namespace ProcAudio
                 }
                 bool wasHeld = j.obj.held;
                 j.obj.held = j.held;
-                var inst = RuntimeManager.CreateInstance(j.obj.soundEvent);
+                var inst = CreateFor(j.obj, j.motion);
                 SetTarget(inst, j.obj, j.target);
                 j.obj.held = wasHeld;
                 inst.setParameterByName(P_MOTION, j.motion);

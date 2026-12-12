@@ -1,14 +1,53 @@
-event: event:/Objects/Steel Ball
-event: event:/Objects/Glass Ball
-event: event:/Objects/Wooden Ball
-event: event:/Objects/Rubber Ball
-event: event:/Objects/Stone Ball
-event: event:/Objects/Plastic Ball
-event: event:/Objects/Tin Box
-event: event:/Objects/Wooden Box
-event: event:/Objects/Plastic Crate
-event: event:/Objects/Cardboard Box S
-event: event:/Objects/Cardboard Box M
-event: event:/Objects/Cardboard Box L
-event: event:/Objects/Wooden Stick
+moved to event:/Objects/Impacts/Steel Ball
+event: event:/Objects/Impacts/Steel Ball -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Glass Ball
+event: event:/Objects/Impacts/Glass Ball -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Wooden Ball
+event: event:/Objects/Impacts/Wooden Ball -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Rubber Ball
+event: event:/Objects/Impacts/Rubber Ball -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Stone Ball
+event: event:/Objects/Impacts/Stone Ball -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Plastic Ball
+event: event:/Objects/Impacts/Plastic Ball -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Tin Box
+event: event:/Objects/Impacts/Tin Box -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Wooden Box
+event: event:/Objects/Impacts/Wooden Box -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Plastic Crate
+event: event:/Objects/Impacts/Plastic Crate -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Cardboard Box S
+event: event:/Objects/Impacts/Cardboard Box S -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Cardboard Box M
+event: event:/Objects/Impacts/Cardboard Box M -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Cardboard Box L
+event: event:/Objects/Impacts/Cardboard Box L -> bus:/Contact/Impacts
+moved to event:/Objects/Impacts/Wooden Stick
+event: event:/Objects/Impacts/Wooden Stick -> bus:/Contact/Impacts
+event: event:/Objects/Rolling/Steel Ball -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Glass Ball -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Wooden Ball -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Rubber Ball -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Stone Ball -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Plastic Ball -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Tin Box -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Wooden Box -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Plastic Crate -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Cardboard Box S -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Cardboard Box M -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Cardboard Box L -> bus:/Contact/Rolling
+event: event:/Objects/Rolling/Wooden Stick -> bus:/Contact/Rolling
+event: event:/Objects/Sliding/Steel Ball -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Glass Ball -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Wooden Ball -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Rubber Ball -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Stone Ball -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Plastic Ball -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Tin Box -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Wooden Box -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Plastic Crate -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Cardboard Box S -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Cardboard Box M -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Cardboard Box L -> bus:/Contact/Sliding
+event: event:/Objects/Sliding/Wooden Stick -> bus:/Contact/Sliding
 save: true

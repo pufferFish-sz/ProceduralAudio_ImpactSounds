@@ -55,20 +55,50 @@ The levels come from `procaudio_render demo_levels 48000 <set>`.
 FMOD project: `FMOD Test/FMOD_Project_Test`. It builds its banks into
 `Assets/FMODBuild/Desktop`.
 
-**Events.** `event:/Objects/<Name>`, one per object, all in the Impacts
-bank. Each event holds one ProcAudio Contact instrument with that object's
-body baked in (shape, material, size). The other body is never baked in:
+**Events.** Three per object, one per kind of motion, all in the Impacts bank:
+
+| event | plays | routed to |
+|---|---|---|
+| `event:/Objects/Impacts/<Name>` | impacts (the event the scene's SoundBody references) | `bus:/Contact/Impacts` |
+| `event:/Objects/Rolling/<Name>` | rolling | `bus:/Contact/Rolling` |
+| `event:/Objects/Sliding/<Name>` | sliding | `bus:/Contact/Sliding` |
+
+Each event holds one ProcAudio Contact instrument with that object's
+body baked in (shape, material, size), and its motion and Level fixed:
+Impact 0 dB (the three cardboard boxes −3 dB, an optional 7th column of
+OBJECTS in the event script), Roll +35, Slide +20. Those levels are the
+model's calibration. ContactAudioManager picks the event by motion: the
+SoundBody's event for an impact, and the object's Rolling / Sliding event
+(found by path) for a roll or slide; banks without them fall back to the
+SoundBody's event. The impact events lay directly in Objects until 2026-12-12;
+the event script moved them into Objects/Impacts, which kept their GUIDs. The other body is never baked in:
 the game describes it through parameters, so any object can meet any other
 object or surface without authoring the combinations. Each event's spatializer
 uses inverse distance rolloff (1/r, −6 dB per doubling of distance) from 1 m,
 where the plug-in is calibrated, to 20 m. Studio's default, Linear Squared,
 barely attenuated at room distances and then fell off fast.
 
+**Mixing.** A sound designer sets levels in FMOD Studio, live over Live
+Update, without touching Unity:
+- a whole kind of motion: the fader of `bus:/Contact/Impacts`, `Rolling` or
+  `Sliding` (Mixer window); all contact sounds: `bus:/Contact`;
+- one object's motion: that event's volume.
+
+The faders start at 0 dB, where the demo sounds as it did with one event per
+object (checked offline through FMOD on 2026-12-12: impacts and rolls
+sample-identical, slides within their run-to-run spread of 0.1 dB; Rolling at
+−10 dB lowered a roll by 10 dB and left a drop unchanged). Re-running the
+event script keeps the buses' faders and effects. Turning a bus up cannot
+push the plug-in into its limiter (that sits inside the plug-in), but it can
+clip the master bus. Slide was once +50 dB, which put slides on concrete as
+loud as the drops: Slide +20 and Roll +35 leave rolls and slides 25-35 dB
+under a drop, as heard in a room.
+
 **Parameters.** Shared presets in the "ProcAudio Contact" folder:
 
 | parameter | values | drives |
 |---|---|---|
-| Motion | Impact, Roll, Slide | Game Motion (overrides the Motion dropdown), and Level (0 / +35 / +20 dB; Slide was +50, which put slides on concrete as loud as the drops). The three cardboard boxes' impacts are 3 dB lower (an optional 7th column of OBJECTS in the event script) |
+| Motion | Impact, Roll, Slide | nothing since 2026-12-12: each event's motion and Level are fixed (Events above). The game still sets it |
 | Speed | m/s, 0–20 | hit speed, or rolling / slip speed. The game caps a hit at 20 m/s, but at 10 m/s when glass or ceramic is involved (a glass object, or the tiled floor), so hard throws of those stay at the level they had |
 | Held | Free, Held | Game Obj Mount |
 | Target Shape | Ball, Stick, Box, Panel, Ground | Game Target |

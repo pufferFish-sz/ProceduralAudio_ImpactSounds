@@ -1,6 +1,11 @@
-// Creates the Unity demo's object events: one event per object,
-// event:/Objects/<Name>, each a single ProcAudio Contact instrument with the
-// object's own body baked in (shape, material, size). What the object meets
+// Creates the Unity demo's object events: three events per object, one per
+// kind of motion, each a single ProcAudio Contact instrument with the object's
+// own body baked in (shape, material, size):
+//   event:/Objects/Impacts/<Name>   impacts  -> bus:/Contact/Impacts
+//   event:/Objects/Rolling/<Name>   rolling  -> bus:/Contact/Rolling
+//   event:/Objects/Sliding/<Name>   sliding  -> bus:/Contact/Sliding
+// A sound designer sets the level of a whole kind of motion with that bus's
+// fader (live, over Live Update), and of one object's motion with its event. What the object meets
 // is NOT baked in: the game describes the other body through the shared
 // parameter presets below, so any object can hit, roll or slide on any other
 // object or surface without authoring the combinations.
@@ -16,22 +21,26 @@
 //   Target Mount      Free | Held | Resting | Built-in           -> Tgt Mount
 //   Target Size       m (0.005..20)                              -> Tgt Size
 //   Target Thickness  m (0 = auto, ..0.3)                        -> Tgt Thickness
-// Level follows Motion: Impact 0 dB (plus the object's own impact level, if
-// OBJECTS gives one), Roll +35, Slide +20. Rolling and sliding
+// Each event's plug-in Level is fixed by its motion (MOTIONS below): Impact
+// 0 dB (plus the object's own impact level, if OBJECTS gives one), Roll +35,
+// Slide +20. These are the model's calibration, not the mix: change the mix
+// with the buses' faders, which start at 0 dB. Rolling and sliding
 // are physically much quieter than impacts (a slide's rms sits 44-56 dB under
 // a drop's peak at 1 m); Slide was +50, which put slides on concrete as loud as
 // the drops (2026-11-21). +20 leaves them 25-35 dB under, as heard in a room.
-// Timeline: the instrument fills 0..0.1 s (Async + Cut, 2.5 s AHDSR release),
-// with a sustain point at 0.05 s that holds only while Motion is Roll / Slide:
-// an impact plays and rings out on its own; a roll / slide plays until the game
-// stops the instance.
+// Timeline: the instrument fills 0..0.1 s (Async + Cut, 2.5 s AHDSR release).
+// A rolling or sliding event has a sustain point at 0.05 s, so it plays until
+// the game stops the instance; an impact plays and rings out on its own.
+// The game still sets Motion on every instance (the Unity demo references the
+// impact event and finds the other two by path); the plug-in's motion is fixed
+// per event.
 //
 // Run headless with FMOD Studio closed:
 //   fmodstudiocl -script procaudio_demo_events.js FMOD_Project_Test.fspro
 // then build:  fmodstudiocl -build FMOD_Project_Test.fspro
 // Re-running refills the events in the Objects folder (edits to their tracks and
 // parameters are lost; their GUIDs, which Unity references, are kept);
-// the presets are reused. Keep OBJECTS in step with the Unity scene builder
+// the presets and buses are reused, and the buses keep their faders and effects. Keep OBJECTS in step with the Unity scene builder
 // (Assets/ProcAudio/Editor/DemoSceneBuilder.cs).
 
 var BALL = 0, STICK = 1, BOX = 2;
@@ -58,6 +67,19 @@ var OBJECTS = [
 ];
 
 var EVENT_FOLDER = "Objects";
+var BUS_GROUP = "Contact";     // bus:/Contact, with one bus per motion below
+// One event per object and motion. gameMotion: the plug-in's Motion (0 Impact,
+// 2 Roll, 3 Slide); level: its Level (dB) for object o; folder: the event's
+// subfolder of Objects. The impact events, which Unity references, lay in
+// Objects itself until 2026-12-12: the script moves them (GUIDs kept).
+var MOTIONS = [
+    { name: "Impact", folder: "Impacts", bus: "Impacts", gameMotion: 0, sustain: false,
+      level: function (o) { return o[6] || 0; } },
+    { name: "Roll", folder: "Rolling", bus: "Rolling", gameMotion: 2, sustain: true,
+      level: function (o) { return 35; } },
+    { name: "Slide", folder: "Sliding", bus: "Sliding", gameMotion: 3, sustain: true,
+      level: function (o) { return 20; } },
+];
 var PRESET_FOLDER = "ProcAudio Contact";
 var BANK = "Impacts";
 var SPATIAL_MIN = 1, SPATIAL_MAX = 20;   // m: inverse rolloff (see makeEvent)
@@ -113,12 +135,9 @@ var AUTOMATION = [
     ["Game Tgt Finish", "Target Finish", labelPoints(4, same)],
     ["Game Tgt Mount", "Target Mount", labelPoints(4, same)],
     ["Game Obj Mount", "Held", labelPoints(2, same)],
-    ["Game Motion", "Motion", labelPoints(3, function (i) { return [0, 2, 3][i]; })],   // Impact, Roll, Slide
     ["Tgt Size", "Target Size", dialPoints(SIZE_VALS)],
     ["Tgt Thickness", "Target Thickness", dialPoints(THICK_VALS)],
     ["Speed", "Speed", dialPoints(SPEED_VALS)],
-    // (per object: its impact level, OBJECTS column 7)
-    ["Level", "Motion", function (o) { return labelPoints(3, function (i) { return [o[6] || 0, 35, 20][i]; }); }],
     ["Surface Data", "Surface Data", labelPoints(3, same)],
 ];
 
@@ -202,12 +221,42 @@ function pluginParams(sound) {
     return map;
 }
 
-function makeEvent(obj, folder, bank, presets) {
+// The group bus bus:/Contact and one bus per motion under it. Existing buses
+// are reused as they are: their faders and effects are the designer's mix.
+function ensureBuses() {
+    var master = studio.project.workspace.mixer.masterBus;
+    var group = studio.project.lookup("bus:/" + BUS_GROUP);
+    if (!group) {
+        group = studio.project.create("MixerGroup");
+        group.name = BUS_GROUP;
+        group.output = master;
+        log("bus created: " + group.getPath());
+    }
+    var out = {};
+    MOTIONS.forEach(function (m) {
+        var b = studio.project.lookup("bus:/" + BUS_GROUP + "/" + m.bus);
+        if (!b) {
+            b = studio.project.create("MixerGroup");
+            b.name = m.bus;
+            b.output = group;
+            log("bus created: " + b.getPath());
+        }
+        out[m.name] = b;
+    });
+    return out;
+}
+
+function makeEvent(obj, folder, bank, presets, motion, bus, legacyFolder) {
     var ws = studio.project.workspace;
     var name = obj[0];
     // An existing event is emptied and refilled, not replaced: its GUID is what
-    // Unity's EventReferences store, so it must survive a re-run.
+    // Unity's EventReferences store, so it must survive a re-run. One still in
+    // its old folder is moved, which keeps its GUID too.
     var ev = childNamed(folder, name, "Event");
+    if (!ev && legacyFolder) {
+        ev = childNamed(legacyFolder, name, "Event");
+        if (ev) { ev.folder = folder; log("moved to " + ev.getPath()); }
+    }
     if (ev) {
         ev.groupTracks.forEach(function (t) { studio.project.deleteObject(t); });
         ev.parameters.forEach(function (p) { studio.project.deleteObject(p); });
@@ -219,6 +268,7 @@ function makeEvent(obj, folder, bank, presets) {
         ev.folder = folder;
     }
     if (ev.banks.indexOf(bank) < 0) ev.relationships.banks.add(bank);
+    ev.mixerInput.output = bus;   // the motion's bus: the designer's fader for it
     // Distance: inverse (1/r, -6 dB per doubling) from 1 m, where the plug-in is
     // calibrated (Pa at 1 m), to 20 m. Studio's default, Linear Squared, barely
     // attenuates at room distances (-2 dB at 3 m) and then falls off fast toward
@@ -251,13 +301,10 @@ function makeEvent(obj, folder, bank, presets) {
     adsr.attackTime = 0; adsr.holdTime = 0; adsr.decayTime = 0;
     adsr.releaseTime = RING_MS;
 
-    var markers = ev.markerTracks.length ? ev.markerTracks[0] : ev.addMarkerTrack();
-    var hold = markers.addSustainPoint(0.05, "Hold while rolling / sliding");
-    var cond = studio.project.create("ParameterCondition");
-    cond.parameter = presets["Motion"];
-    cond.minimum = 1;        // Roll
-    cond.maximum = 2;        // Slide
-    hold.relationships.triggerConditions.add(cond);
+    if (motion.sustain) {   // a roll / slide plays until the game stops it
+        var markers = ev.markerTracks.length ? ev.markerTracks[0] : ev.addMarkerTrack();
+        markers.addSustainPoint(0.05, "Hold while " + (motion.name === "Roll" ? "rolling" : "sliding"));
+    }
 
     var p = pluginParams(snd);
     p["Obj Shape"].value = obj[1];
@@ -266,6 +313,8 @@ function makeEvent(obj, folder, bank, presets) {
     p["Obj Thickness"].value = obj[4];
     p["Obj Hit Pos"].value = obj[5];
     p["Render"].value = 0;            // Both: the owner of a contact plays the pair
+    p["Game Motion"].value = motion.gameMotion;   // this event's motion, fixed
+    p["Level"].value = motion.level(obj);         // calibration (dB); mix on the bus
     if (p["Fit Length"]) p["Fit Length"].value = 0;
 
     AUTOMATION.forEach(function (a) {
@@ -274,7 +323,7 @@ function makeEvent(obj, folder, bank, presets) {
         var pts = typeof a[2] === "function" ? a[2](obj) : a[2];
         pts.forEach(function (pt) { curve.addAutomationPoint(pt[0], pt[1]); });
     });
-    log("event: " + ev.getPath());
+    log("event: " + ev.getPath() + " -> " + bus.getPath());
     return ev;
 }
 
@@ -285,7 +334,11 @@ try {
     upgradeInstruments();
     var presets = ensurePresets();
     var folder = ensureFolder(ws.masterEventFolder, EVENT_FOLDER, "EventFolder");
-    OBJECTS.forEach(function (o) { makeEvent(o, folder, bank, presets); });
+    var buses = ensureBuses();
+    MOTIONS.forEach(function (m) {
+        var f = ensureFolder(folder, m.folder, "EventFolder");
+        OBJECTS.forEach(function (o) { makeEvent(o, f, bank, presets, m, buses[m.name], m.name === "Impact" ? folder : null); });
+    });
     log("save: " + studio.project.save());
 } catch (e) {
     log("ERROR: " + e);

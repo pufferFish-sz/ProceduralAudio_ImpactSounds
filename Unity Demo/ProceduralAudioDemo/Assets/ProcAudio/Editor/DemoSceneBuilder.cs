@@ -15,7 +15,7 @@ namespace ProcAudio.EditorTools
     /// ProcAudio ▸ Build Impact Demo Scene: generates Assets/Scenes/ImpactDemo.unity
     /// (room, floor with selectable surface, rug / steel plate / table / ramp,
     /// objects, first-person player, HUD). Every object plays its FMOD event
-    /// event:/Objects/&lt;Name&gt; (made by FMOD Test/scripts/procaudio_demo_events.js:
+    /// event:/Objects/Impacts/&lt;Name&gt; (made by FMOD Test/scripts/procaudio_demo_events.js:
     /// keep the object list there in step with this one). Re-running it overwrites the scene, so
     /// tweak the generated scene directly, or change this script and rebuild.
     /// </summary>
@@ -202,7 +202,7 @@ namespace ProcAudio.EditorTools
             go.GetComponent<Collider>().sharedMaterial = pm;
         }
 
-        const string EventFolder = "event:/Objects/";
+        const string EventFolder = "event:/Objects/Impacts/";
 
         static SoundBody Body(GameObject go, string name, BodyDescription d, float mass, Material mat, PhysicsMaterial pm)
         {

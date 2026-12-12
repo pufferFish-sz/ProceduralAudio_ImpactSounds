@@ -182,7 +182,7 @@ MonoBehaviour:
       Data2: 1109665217
       Data3: 676374700
       Data4: 1239506410
-    Path: event:/Objects/Wooden Box
+    Path: event:/Objects/Impacts/Wooden Box
   maxBallSpin: 1000
 --- !u!54 &63024069
 Rigidbody:
@@ -422,7 +422,7 @@ MonoBehaviour:
       Data2: 1075844272
       Data3: -1393342034
       Data4: -1092028246
-    Path: event:/Objects/Wooden Ball
+    Path: event:/Objects/Impacts/Wooden Ball
   maxBallSpin: 1000
 --- !u!54 &144126732
 Rigidbody:
@@ -1409,7 +1409,7 @@ MonoBehaviour:
       Data2: 1243079282
       Data3: -866517351
       Data4: 1522148237
-    Path: event:/Objects/Plastic Crate
+    Path: event:/Objects/Impacts/Plastic Crate
   maxBallSpin: 1000
 --- !u!54 &358110416
 Rigidbody:
@@ -2229,7 +2229,7 @@ MonoBehaviour:
       Data2: 1309056466
       Data3: 98849942
       Data4: -1064423696
-    Path: event:/Objects/Cardboard Box L
+    Path: event:/Objects/Impacts/Cardboard Box L
   maxBallSpin: 1000
 --- !u!54 &531188539
 Rigidbody:
@@ -3241,7 +3241,7 @@ MonoBehaviour:
       Data2: 1258059893
       Data3: -1532405114
       Data4: -1643998681
-    Path: event:/Objects/Rubber Ball
+    Path: event:/Objects/Impacts/Rubber Ball
   maxBallSpin: 1000
 --- !u!54 &721139920
 Rigidbody:
@@ -5234,7 +5234,7 @@ MonoBehaviour:
       Data2: 1318785174
       Data3: 1934172080
       Data4: 1220035359
-    Path: event:/Objects/Wooden Stick
+    Path: event:/Objects/Impacts/Wooden Stick
   maxBallSpin: 1000
 --- !u!54 &1090334168
 Rigidbody:
@@ -5625,7 +5625,7 @@ MonoBehaviour:
       Data2: 1124297724
       Data3: 1682265512
       Data4: -890168131
-    Path: event:/Objects/Cardboard Box S
+    Path: event:/Objects/Impacts/Cardboard Box S
   maxBallSpin: 1000
 --- !u!54 &1163779153
 Rigidbody:
@@ -6055,7 +6055,7 @@ MonoBehaviour:
       Data2: 1181228556
       Data3: -846958927
       Data4: 1379019059
-    Path: event:/Objects/Plastic Ball
+    Path: event:/Objects/Impacts/Plastic Ball
   maxBallSpin: 1000
 --- !u!54 &1447455919
 Rigidbody:
@@ -6935,7 +6935,7 @@ MonoBehaviour:
       Data2: 1075091741
       Data3: 1396672441
       Data4: 718405331
-    Path: event:/Objects/Tin Box
+    Path: event:/Objects/Impacts/Tin Box
   maxBallSpin: 1000
 --- !u!54 &1711772701
 Rigidbody:
@@ -7622,7 +7622,7 @@ MonoBehaviour:
       Data2: 1098033887
       Data3: -1385811047
       Data4: 724229142
-    Path: event:/Objects/Steel Ball
+    Path: event:/Objects/Impacts/Steel Ball
   maxBallSpin: 1000
 --- !u!54 &1900864663
 Rigidbody:
@@ -8226,7 +8226,7 @@ MonoBehaviour:
       Data2: 1335123324
       Data3: 814971581
       Data4: -665410543
-    Path: event:/Objects/Cardboard Box M
+    Path: event:/Objects/Impacts/Cardboard Box M
   maxBallSpin: 1000
 --- !u!54 &2106422277
 Rigidbody:
@@ -8396,7 +8396,7 @@ MonoBehaviour:
       Data2: 1162861227
       Data3: 1227298469
       Data4: 1418688796
-    Path: event:/Objects/Stone Ball
+    Path: event:/Objects/Impacts/Stone Ball
   maxBallSpin: 1000
 --- !u!54 &2110940553
 Rigidbody:
@@ -8566,7 +8566,7 @@ MonoBehaviour:
       Data2: 1255346782
       Data3: 2112461187
       Data4: -377928530
-    Path: event:/Objects/Glass Ball
+    Path: event:/Objects/Impacts/Glass Ball
   maxBallSpin: 1000
 --- !u!54 &2136858377
 Rigidbody:
